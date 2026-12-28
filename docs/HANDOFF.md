@@ -55,3 +55,11 @@
 
 - **目前狀態**：已完成乾淨本機 Git 提交（`main`）並登記 Local 清單（`catalog.mjs`），**無遠端倉、未推送**。
 - **後續交辦**：**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T02:10:04.385Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ae-dld-buy（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ae-dld-buy/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ae-dld-buy --sync --queue` 投遞至 `webApps` 待合批收錄。
