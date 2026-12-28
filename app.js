@@ -206,7 +206,34 @@ function setMobileTab(tab) {
   el('resultPanel').classList.toggle('tab-inactive', activeTab !== 'breakdown');
 }
 
+// Validate the complete amount before parsing, saving or sharing it.
+function validPrice() {
+  const input = document.getElementById('priceInput');
+  const raw = input.value.trim();
+  const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(raw);
+  if (input.getAttribute('aria-invalid') === String(!valid)) return valid;
+  input.setAttribute('aria-invalid', String(!valid));
+  input.style.outline = valid ? '' : '2px solid currentColor';
+  let hint = document.getElementById('amountFormatHint');
+  if (!hint) {
+    hint = document.createElement('small');
+    hint.id = 'amountFormatHint';
+    hint.setAttribute('role', 'alert');
+    hint.textContent = '⚠ 1234.56';
+    input.parentElement.after(hint);
+    input.setAttribute('aria-errormessage', hint.id);
+  }
+  hint.hidden = valid;
+  for (const node of document.querySelectorAll('#resultPanel, #stickyClosingVal, #stickyCashVal, #ltvCapNote')) {
+    if (valid) node.style.removeProperty('display');
+    else node.style.setProperty('display', 'none', 'important');
+  }
+  for (const button of document.querySelectorAll('#shareResult, #copySummary, #printBtn, #tabBreakdown')) button.disabled = !valid;
+  return valid;
+}
+
 function render() {
+  if (!validPrice()) return;
   const code = currentLang();
   const t = messages[code];
   const res = window.DubaiDLD.calculateDubaiClosingCosts(state);
@@ -454,17 +481,19 @@ function updatePriceAndTrackMinDown(nextPrice, syncInputs) {
 }
 
 priceInput.oninput = () => {
+  if (!validPrice()) return;
   const parsed = parsePriceText(priceInput.value);
   updatePriceAndTrackMinDown(parsed, false);
 };
 
 priceInput.onblur = () => {
+  if (!validPrice()) return;
   priceInput.value = formatInputPrice(state.price);
 };
 
 el('clearPrice').onclick = () => {
-  updatePriceAndTrackMinDown(0, false);
   priceInput.value = '';
+  updatePriceAndTrackMinDown(0, false);
   priceInput.focus();
 };
 
