@@ -1,41 +1,57 @@
 # ae-dld-buy 接手紀錄
 
-## 施工前查核與適用條件
+## 施工前查核與產品定位
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **建立日期**：2026-12-28（第三期國家特化 App 產線首發）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="AE"`（United Arab Emirates / Dubai）
+- **當前版本**：`v001 · Beta`（`version.js`: `RELEASE = 'v001'`，頁首低調顯示 `v001 · Beta by TaiOne`）
+- **語系範圍**：Beta 期支援雙語 `[ar, en]`（首選不支援時依 `languages.md` 自動回退 `en`；切換 `ar` 同步設定 `dir="rtl"` 並以 `\u2066...\u2069` Bidi 隔離保護 `%` 與 `AED` 數字）；#language 收折於 `<dialog>` 頂端（R127）。`tools/directory-names.json` 已填齊全部 18 語系名稱並註明 UAE／杜拜。
+- **法定常數 `LAW_META`**（匯出於 `calc.js`）：
+  - `region: 'AE'`、`taxYear: '2025-2026'`、`effectiveFrom: '2025-01-01'`、`reviewDue: '2027-06-30'`
+  - `authority: 'Dubai Land Department (DLD) & Central Bank of the UAE (CBUAE)'`
+  - 超過 `reviewDue` 自動顯示低調黃色警示條 `#lawReviewBanner` 但保持開放試算（R130）。
 
-## 預覽編號
+## 品質驗收與評審團 2.1 紀錄
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **獨立唯讀評審團 2.1 分數**：**`93 / 100`**（**零 P0 / 零 P1**）
+- **合規底線燈號**：R105 Pass / R110 Pass / R099 Pass / R053 Pass / R127 Pass / R130 Pass
+- **評審後順手修繕之 3 項 P2**：
+  1. `buildSummaryText()`（`app.js`）補入選配 `AED 290` 抵押管理費標註，使複製／分享明細與總計完全吻合。
+  2. `@media print`（`style.css`）加入 `#lawReviewBanner[hidden] { display: none !important; }` 保護，未逾期時列印不誤露警示條。
+  3. 房價級距鈕與價格輸入框（`app.js`）跨過 `AED 5M` LTV 斷崖來回切換時，若原本為 `Min` 則同步跟隨 `prevMin → nextMin`；Trustee 說明改用不斷行空白 `\u00A0`。
+- **自動化硬防線**（終版修繕後全量重跑全綠）：
+  - `node tools/prepare-preview.mjs`：`v001`（重建 `offline.html`）
+  - `node --test tools/verify.mjs`：**20 / 20 pass**（含 `LAW_META`、`Date.UTC` 跨期測試、4% DLD / AED 580 / 2k-4k+VAT Trustee / 2%+VAT Broker / 0.25% Mortgage Reg / CBUAE LTV 斷崖與預售屋上限、整數 fils 零尾差守恆、18 語目錄驗證、離線白名單、SW 一致性、無孤兒控件）
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs ae-dld-buy --strict`：**0 error(s), 0 warn(s)**
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs ae-dld-buy`：**8 / 8 gates PASS**
+- **雙端與 RTL 實機無頭截圖實測（Edge CDP 隔離上下文）**：
+  - 桌機 `1280×800`：`headerHeight: 44px`、`scrollWidth: 1280`、`shRatio: 1.00`（左輸入右結果一屏收盡）
+  - 手機 `390×844`（英文 Inputs / Breakdown）：`headerHeight: 44px`、`scrollWidth: 390`、`shRatio: 1.00` / `1.31`（雙語意分頁＋吸頂即時摘要條）
+  - 手機 `390×844`（`?lang=ar` 阿拉伯文 RTL）：`dir="rtl"`、`headerHeight: 44px`、`scrollWidth: 390`、`shRatio: 1.00`（RTL 鏡像與數字排版清晰無溢位）
+  - 實機 iPhone / iPad Safari、Android Chrome 仍屬 `pending` 待線上發布後補驗。
 
-## 歷史版本
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- `en`: Estimate Dubai property DLD 4% transfer fees, trustee & broker costs, and UAE Central Bank LTV limits offline (UAE).
+- `zh-TW`: 離線試算杜拜買房 DLD 4% 過戶費、託管與仲介費及阿聯酋央行首購 LTV 成數上限（阿聯酋適用）。
+- `zh-CN`: 离线测算迪拜买房 DLD 4% 过户费、托管与中介费及阿联酋央行首套 LTV 成数上限（阿联酋适用）。
+- `ja`: ドバイ不動産のDLD 4%登記料・信託手数料・仲介料とUAE中央銀行LTV上限をオフライン試算（UAE向け）。
+- `ko`: 두바이 부동산 DLD 4% 이전비·수탁·중개 수수료 및 UAE 중앙은행 LTV 한도 오프라인 계산기(UAE).
+- `es`: Calcula sin conexión la tasa DLD del 4 %, honorarios de fideicomiso y corredor y límites LTV en Dubái (EAU).
+- `pt`: Calcule offline a taxa DLD de 4%, custos de registro e corretagem e limites de LTV em Dubai (EAU).
+- `fr`: Estimez hors ligne les frais DLD de 4 %, frais de fiducie et courtage et plafonds LTV à Dubaï (ÉAU).
+- `de`: Berechnet offline 4 % DLD-Gebühr, Treuhand- & Maklerkosten sowie VAE-Zentralbank-LTV-Limits für Dubai (VAE).
+- `it`: Calcola offline l'imposta DLD del 4%, costi di trustee e agenzia e limiti LTV a Dubai (EAU).
+- `ru`: Офлайн-расчёт сбора DLD 4%, комиссий трасти и брокера и лимитов LTV ЦБ ОАЭ при покупке в Дубае (ОАЭ).
+- `tr`: Dubai konut alımında %4 DLD devir harcı, mütevelli, komisyon ve BAE Merkez Bankası LTV sınırlarını çevrimdışı hesaplayın (BAE).
+- `ar`: احسب دون إنترنت رسوم دائرة الأراضي 4% وأمين التسجيل والوسيط وسقف التمويل العقاري في دبي (الإمارات).
+- `hi`: दुबई प्रॉपर्टी खरीद पर 4% DLD शुल्क, ट्रस्टी व ब्रोकर खर्च और UAE सेंट्रल बैंक LTV सीमा ऑफ़लाइन आंकें (UAE)।
+- `bn`: দুবাই সম্পত্তি ক্রয়ে ৪% DLD ফি, ট্রাস্টি ও ব্রোকার খরচ এবং UAE কেন্দ্রীয় ব্যাংকের LTV সীমা অফলাইনে হিসাব করুন (UAE)।
+- `id`: Hitung luring/luring biaya DLD 4%, wali amanat, broker, dan batas LTV Bank Sentral UEA untuk properti Dubai (UEA).
+- `vi`: Ước tính ngoại tuyến phí DLD 4%, phí ủy thác, môi giới và hạn mức LTV ngân hàng trung ương tại Dubai (UAE).
+- `th`: คำนวณค่าโอน DLD 4% ค่าทรัสตี นายหน้า และเพดานสินเชื่อ LTV ในดูไบแบบออฟไลน์ (UAE)
 
-## 正式站瀏覽統計
+## 發布狀態（GH 單線解耦 R181）
 
-- 使用 taione 的 GoatCounter，限定正式站 /ae-dld-buy/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 ae-dld-buy 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- **目前狀態**：已完成乾淨本機 Git 提交（`main`）並登記 Local 清單（`catalog.mjs`），**無遠端倉、未推送**。
+- **後續交辦**：**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**。

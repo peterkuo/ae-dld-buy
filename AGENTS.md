@@ -22,4 +22,9 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="AE"`（United Arab Emirates / Dubai）。
+- **核心法規範圍（2025–2026）**：
+  - 杜拜土地局（DLD）過戶費 `4%`、產權證（Title Deed / Oqood）`AED 580`、Registration Trustee 費用（`< AED 500,000` 為 `AED 2,000 + 5% VAT`；`≥ AED 500,000` 為 `AED 4,000 + 5% VAT`）、標準仲介費 `2% + 5% VAT`、抵押登記費貸款額 `0.25%`（可選加計 `AED 290` DLD 行政費）。
+  - 阿聯酋央行（CBUAE）成數上限（LTV）：首購 ≤ `AED 5M` 阿聯酋國民 `85%`／外籍居民 `80%`；首購 > `AED 5M` 國民 `70%`／外籍 `65%`；第二戶／投資 國民 `65%`／外籍 `60%`；預售屋（Off-plan）統一上限 `50%`。
+- **語系政策（Beta 期）**：目前 `v001 · Beta` 採雙語 `[ar, en]`（主語言不支援自動回退 `en`，支援 `ar` RTL 版面）；`tools/directory-names.json` 已填齊全部 18 語系名稱並標註 UAE／Dubai；摘 `Beta` 轉正前須補齊全 18 語 UI。
+- **工程底線**：`calc.js` 採整數 fils（`1 AED = 100 fils`）守恆運算並匯出 `LAW_META`（`reviewDue: '2027-06-30'`，`Date.UTC()` 比對）；R127 `#language` 收折於 `<dialog>` 頂端、R110 `#moreApps` 只放「？」底部、R053 `#shareResult` 置於結果區操作列。

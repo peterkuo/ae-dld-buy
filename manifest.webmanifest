@@ -1,6 +1,6 @@
 {
-  "name": "ae-dld-buy",
-  "short_name": "ae-dld-buy",
+  "name": "Dubai DLD 4% & LTV Calc",
+  "short_name": "Dubai DLD & LTV",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

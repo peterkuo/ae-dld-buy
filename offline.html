@@ -1,120 +1,1186 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="AE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
+  <meta name="region" content="AE">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ae-dld-buy — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Dubai DLD 4% &amp; LTV Calculator — estimate 4% Dubai Land Department transfer fee, AED 580 title deed, trustee fee (AED 2k/4k+VAT), 2% broker fee, 0.25% mortgage registration, and UAE Central Bank LTV caps offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ae-dld-buy">
-  <meta property="og:description" content="ae-dld-buy — a simple offline counter for phones, tablets and desktops.">
-  <title>ae-dld-buy</title>
+  <meta property="og:title" content="Dubai DLD 4% &amp; LTV Calc">
+  <meta property="og:description" content="Calculate Dubai property closing costs (4% DLD + AED 580 title deed + trustee + 2% broker + 0.25% mortgage reg) and UAE Central Bank 80%/85% LTV limits offline.">
+  <title>Dubai DLD 4% &amp; LTV Calc</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-muted: #ece8de;
+  --ink: #1f2923;
+  --ink-soft: #59655d;
+  --accent: #2f5746;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6efe9;
+  --line: #dad5c8;
+  --warn-bg: #fbf3dc;
+  --warn-border: #d8ba76;
+  --warn-ink: #5c4210;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.48 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(20px, 3.6svh, 44px); }
 }
+
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 10px; }
 }
+
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 16px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 68rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: clamp(0.98rem, 2.5vw, 1.18rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.version-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+}
+
+.byline { opacity: 0.85; }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.region-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+button, #offline, select {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.error-banner, .law-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 0.88rem;
+}
+
+.law-banner { justify-content: flex-start; }
+.law-banner svg { flex-shrink: 0; }
+
+.mobile-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-muted);
+  padding: 4px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.tab-btn {
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: transparent;
+  border-radius: 9px;
+  padding: 6px 10px;
+  color: var(--ink-soft);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #0001;
+}
+
+.mobile-sticky {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 0.86rem;
+}
+
+.sticky-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sticky-item small {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.sticky-item strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.sticky-sep { color: var(--line); }
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 859px) {
+  .panel.tab-inactive { display: none; }
+}
+
+@media (min-width: 860px) {
+  .mobile-bar { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 18px;
+  }
+  .panel { padding: 18px; gap: 14px; }
+}
+
+.field-group {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.two-col-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 520px) {
+  .two-col-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.field-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field-head-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inline-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-box {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding-inline: 12px 4px;
+  min-height: 48px;
+}
+
+.price-box:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.currency-prefix {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+#priceInput {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  padding: 6px 0;
+  outline: none;
+}
+
+.clear-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-align: start;
+  padding: 9px 11px;
+  min-height: 54px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+}
+
+.seg-btn[aria-checked="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.seg-main {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.seg-sub {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.down-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.down-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1 1 auto;
+}
+
+.down-presets .chip-btn {
+  padding: 6px 9px;
+  font-size: 0.81rem;
+}
+
+.pct-box {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding-inline: 8px;
+  min-height: 44px;
+  width: 4.4rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.pct-box:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+#downPctInput {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-align: end;
+  outline: none;
+}
+
+.pct-suffix {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.variants-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 2px 10px;
+}
+
+.variants-box summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  list-style: none;
+}
+
+.variants-box summary::-webkit-details-marker { display: none; }
+
+.variants-box summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.variants-box[open] summary::after { content: "−"; }
+
+.variants-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.switch-label {
+  font-size: 0.83rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.switch-pill {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--line);
+  flex-shrink: 0;
+  transition: background-color 0.14s ease;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.14s ease;
+}
+
+.switch-row[aria-checked="true"] .switch-pill {
+  background: var(--accent);
+}
+
+.switch-row[aria-checked="true"] .switch-knob {
+  transform: translateX(16px);
+}
+
+.result-hero {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.result-kicker {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.hero-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill-accent {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.hero-amount {
+  font-size: clamp(1.75rem, 4.2vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 480px) {
+  .metrics-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .metric-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+.metric-cell {
+  min-width: 0;
+}
+
+.metric-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.metric-value {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.accent-val { color: var(--accent); }
+
+.breakdown-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.fee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.fee-table th, .fee-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.fee-table thead th {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.fee-table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.fee-table .total-row th,
+.fee-table .total-row td {
+  border-bottom: 0;
+  border-top: 2px solid var(--ink);
+  font-weight: 800;
+  padding-top: 9px;
+  color: var(--ink);
+}
+
+.fee-table .total-row td { color: var(--accent); }
+
+.notices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.notices:empty { display: none; }
+
+.notice-item {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg);
+  border-inline-start: 3px solid var(--accent);
+  color: var(--ink-soft);
+}
+
+.notice-item.notice-warn {
+  background: var(--warn-bg);
+  border-inline-start-color: #b5831b;
+  color: var(--warn-ink);
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 13px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  flex: 1 1 auto;
+}
+
+.btn-secondary {
+  background: var(--surface-muted);
+  border-color: var(--line);
+  flex: 1 1 auto;
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.42;
+  color: var(--ink-soft);
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #1f292355; }
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0; font-size: 1.15rem; }
+h3 { margin: 1rem 0 0.3rem; font-size: 0.96rem; }
+p { margin: 0.25rem 0 0.6rem; font-size: 0.92rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.85rem;
+}
+
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(8rem, 100%); max-width: 100%; }
+
+.help-section p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.5; }
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; font-weight: 600; }
+#update { width: 100%; margin-top: 0.75rem; font-weight: 600; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+footer { border-top: 1px solid var(--line); margin-top: 1.3rem; padding-top: 0.9rem; font-size: 0.88rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-muted); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; }
+
+#undoBtn {
+  min-height: 32px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.print-only-header { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body {
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    display: block;
+  }
+  main { width: 100%; max-width: none; display: block; }
+  .topbar, .mobile-bar, #inputsPanel, .action-bar, dialog, #toast, #errorBanner, #lawReviewBanner[hidden] { display: none !important; }
+  #resultPanel, #resultPanel.tab-inactive {
+    display: block !important;
+    border: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  .print-only-header {
+    display: block;
+    border-bottom: 2px solid #000000;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .print-only-header h1 { margin: 0; font-size: 1.35rem; }
+  .print-only-header p { margin: 3px 0 6px; font-size: 0.88rem; color: #333333; }
+  .print-meta { font-size: 0.86rem; color: #111111; }
+  .result-hero {
+    background: #f6f6f6;
+    border: 1px solid #bbbbbb;
+    margin-bottom: 14px;
+  }
+  .fee-table th, .fee-table td { border-color: #cccccc; }
+  .notice-item { border: 1px solid #cccccc; background: #ffffff; color: #222222; }
+  .disclaimer { margin-top: 12px; color: #333333; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">ae-dld-buy</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="AE">
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appTitle">Dubai DLD 4% &amp; LTV Calc</strong>
+        <span class="version-line" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <span class="region-pill" dir="ltr" data-text="regionPill" title="United Arab Emirates · Dubai (AE)">AE · 2025/26</span>
+        <button id="help" type="button" aria-label="Help &amp; DLD / CBUAE Rules" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorText">Saved preferences could not be loaded.</span>
+      <button id="recoverBtn" type="button" data-text="recoverBtn">Reset state</button>
+    </div>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 7v4m0 3h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-text="lawReviewBanner">Statutory notice: Rates shown reflect 2025–2026 DLD &amp; CBUAE guidelines. Verify the latest official circular before closing.</span>
+    </div>
+
+    <div class="mobile-bar">
+      <div class="mobile-tabs" role="tablist" aria-label="Calculator sections">
+        <button id="tabInputs" type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="inputs" data-text="tabInputs">Property &amp; LTV</button>
+        <button id="tabBreakdown" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="breakdown" data-text="tabBreakdown">Closing Costs</button>
+      </div>
+      <div class="mobile-sticky" aria-live="polite">
+        <span class="sticky-item">
+          <small data-text="stickyClosing">Closing</small>
+          <strong id="stickyClosingVal" dir="ltr">AED 130,780</strong>
+        </span>
+        <span class="sticky-sep" aria-hidden="true">·</span>
+        <span class="sticky-item">
+          <small data-text="stickyCash">Upfront cash</small>
+          <strong id="stickyCashVal" dir="ltr">AED 530,780</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section id="inputsPanel" class="panel inputs-panel" aria-label="Property details">
+        <div class="field-group">
+          <label class="field-label" for="priceInput" data-text="priceLabel">Property purchase price (AED)</label>
+          <div class="price-box">
+            <span class="currency-prefix" dir="ltr" aria-hidden="true">AED</span>
+            <input id="priceInput" type="text" inputmode="decimal" size="1" autocomplete="off" spellcheck="false" value="2,000,000">
+            <button id="clearPrice" type="button" class="clear-btn" aria-label="Clear purchase price">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="preset-row" role="group" aria-label="Quick price presets">
+            <button type="button" class="chip-btn" data-price="1000000" dir="ltr">1M</button>
+            <button type="button" class="chip-btn" data-price="2000000" dir="ltr">2M</button>
+            <button type="button" class="chip-btn" data-price="3500000" dir="ltr">3.5M</button>
+            <button type="button" class="chip-btn" data-price="5000000" dir="ltr">5M</button>
+            <button type="button" class="chip-btn" data-price="7500000" dir="ltr">7.5M</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label" data-text="residencyLabel">Buyer residency (CBUAE LTV)</div>
+          <div id="residencyGroup" class="segmented" role="radiogroup" aria-label="Buyer residency">
+            <button type="button" class="seg-btn" data-residency="expat" role="radio" aria-checked="true">
+              <span class="seg-main" data-text="resExpat">Expat Resident</span>
+              <span class="seg-sub" data-text="resExpatSub">Up to 80% LTV</span>
+            </button>
+            <button type="button" class="seg-btn" data-residency="uae" role="radio" aria-checked="false">
+              <span class="seg-main" data-text="resUae">UAE National</span>
+              <span class="seg-sub" data-text="resUaeSub">Up to 85% LTV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="two-col-fields">
+          <div class="field-group">
+            <div class="field-label" data-text="purposeLabel">Purchase purpose</div>
+            <div id="purposeGroup" class="segmented" role="radiogroup" aria-label="Purchase purpose">
+              <button type="button" class="seg-btn" data-purpose="first" role="radio" aria-checked="true">
+                <span class="seg-main" data-text="purposeFirst">First Home</span>
+                <span class="seg-sub" data-text="purposeFirstSub">Best LTV tier</span>
+              </button>
+              <button type="button" class="seg-btn" data-purpose="investment" role="radio" aria-checked="false">
+                <span class="seg-main" data-text="purposeInvest">2nd / Investment</span>
+                <span class="seg-sub" data-text="purposeInvestSub">60% / 65% max LTV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label" data-text="financingLabel">Financing method</div>
+            <div id="financingGroup" class="segmented" role="radiogroup" aria-label="Financing method">
+              <button type="button" class="seg-btn" data-financing="mortgage" role="radio" aria-checked="true">
+                <span class="seg-main" data-text="finMortgage">Mortgage</span>
+                <span class="seg-sub" data-text="finMortgageSub">0.25% DLD reg fee</span>
+              </button>
+              <button type="button" class="seg-btn" data-financing="cash" role="radio" aria-checked="false">
+                <span class="seg-main" data-text="finCash">Cash Buyer</span>
+                <span class="seg-sub" data-text="finCashSub">No mortgage reg fee</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="downPaymentGroup" class="field-group">
+          <div class="field-head-inline">
+            <label class="field-label" for="downPctInput" data-text="downPctLabel">Down payment share</label>
+            <span id="ltvCapNote" class="inline-badge">CBUAE max 80% LTV</span>
+          </div>
+          <div class="down-controls">
+            <div class="down-presets" role="group" aria-label="Down payment percentage presets">
+              <button id="downMinBtn" type="button" class="chip-btn" data-down="min">Min (20%)</button>
+              <button type="button" class="chip-btn" data-down="25" dir="ltr">25%</button>
+              <button type="button" class="chip-btn" data-down="35" dir="ltr">35%</button>
+              <button type="button" class="chip-btn" data-down="50" dir="ltr">50%</button>
+            </div>
+            <div class="pct-box">
+              <input id="downPctInput" type="number" inputmode="numeric" size="1" min="15" max="99" step="1" value="20" aria-label="Down payment percentage">
+              <span class="pct-suffix" aria-hidden="true">%</span>
+            </div>
+          </div>
+        </div>
+
+        <details id="variantsDetails" class="variants-box">
+          <summary data-text="variantsSummary">Variants &amp; fee options</summary>
+          <div class="variants-body">
+            <button id="toggleOffPlan" type="button" class="switch-row" role="switch" aria-checked="false">
+              <span class="switch-label" data-text="varOffPlan">Off-plan property (CBUAE 50% LTV cap, no trustee fee)</span>
+              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button id="toggleZeroBroker" type="button" class="switch-row" role="switch" aria-checked="false">
+              <span class="switch-label" data-text="varZeroBroker">Direct from developer (0% broker commission)</span>
+              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button id="toggleBrokerVat" type="button" class="switch-row" role="switch" aria-checked="true">
+              <span class="switch-label" data-text="varBrokerVat">Include 5% UAE VAT on broker fee (2.10% total)</span>
+              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+            <button id="toggleMortgageAdmin" type="button" class="switch-row" role="switch" aria-checked="false">
+              <span class="switch-label" data-text="varMortgageAdmin">Include AED 290 DLD mortgage admin &amp; knowledge fee</span>
+              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
+            </button>
+          </div>
+        </details>
+      </section>
+
+      <section id="resultPanel" class="panel result-panel" aria-label="Closing cost breakdown">
+        <div class="print-only-header">
+          <h1 data-text="appTitle">Dubai DLD 4% &amp; LTV Calc</h1>
+          <p data-text="printSubtitle">Dubai Property Closing Costs &amp; CBUAE LTV Estimate (AE · 2025–2026)</p>
+          <div id="printMeta" class="print-meta"></div>
+        </div>
+
+        <div class="result-hero">
+          <div class="result-head">
+            <span class="result-kicker" data-text="heroKicker">Estimated Closing Costs</span>
+            <div class="hero-pills">
+              <span id="closingPctPill" class="status-pill" dir="ltr">6.54% of price</span>
+              <span id="ltvPill" class="status-pill status-pill-accent" dir="ltr">Max 80% LTV</span>
+            </div>
+          </div>
+          <output id="heroClosing" class="hero-amount" for="priceInput" dir="ltr">AED 130,780</output>
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span id="metricLoanLabel" class="metric-label">Mortgage loan (80% LTV)</span>
+              <strong id="metricLoanValue" class="metric-value" dir="ltr">AED 1,600,000</strong>
+            </div>
+            <div class="metric-cell">
+              <span id="metricDownLabel" class="metric-label">Down payment (20%)</span>
+              <strong id="metricDownValue" class="metric-value" dir="ltr">AED 400,000</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricCash">Total upfront cash</span>
+              <strong id="metricCashValue" class="metric-value accent-val" dir="ltr">AED 530,780</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-wrap">
+          <h2 class="section-title" data-text="breakdownTitle">Itemized Dubai closing fees</h2>
+          <div class="table-scroll">
+            <table class="fee-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colFee">Fee item</th>
+                  <th scope="col" data-text="colBasis">Rate / Basis</th>
+                  <th scope="col" class="num" data-text="colAmount">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <th scope="row" colspan="2" data-text="rowTotal">Total closing costs</th>
+                  <td id="tableTotal" class="num" dir="ltr">AED 130,780</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div id="notices" class="notices" aria-live="polite"></div>
+
+        <div class="action-bar">
+          <button id="shareResult" type="button" class="btn-primary" data-role="share">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-text="shareResult">Share</span>
+          </button>
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span data-text="copySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span data-text="printSheet">Print A4</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-quiet" data-text="resetBtn">Reset</button>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimerShort">For local estimation only — not formal legal, tax, or mortgage advice. Based on Dubai Land Department (DLD) &amp; UAE Central Bank (CBUAE) 2025–2026 rules.</p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help &amp; DLD / CBUAE Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Dubai DLD &amp; CBUAE 2025–2026 Legal Basis</h3>
+      <p data-text="rulesDldNote"></p>
+      <p data-text="rulesLtvNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ae-dld-buy&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ae-dld-buy&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -139,16 +1205,116 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class UAE / Dubai-specific app (Beta): UI supports English (en) + Arabic (ar).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "Dubai DLD 4% & LTV Calc",
+    "regionPill": "AE · 2025/26",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & DLD / CBUAE Rules",
+    "close": "Close",
+    "tabInputs": "Property & LTV",
+    "tabBreakdown": "Closing Costs",
+    "stickyClosing": "Closing",
+    "stickyCash": "Upfront cash",
+    "lawReviewBanner": "Statutory notice: Rates shown reflect 2025–2026 DLD & CBUAE guidelines. Verify the latest official circular before closing.",
+    "priceLabel": "Property purchase price (AED)",
+    "clearPrice": "Clear purchase price",
+    "residencyLabel": "Buyer residency (CBUAE LTV)",
+    "resExpat": "Expat Resident",
+    "resExpatSub": "Up to 80% LTV",
+    "resUae": "UAE National",
+    "resUaeSub": "Up to 85% LTV",
+    "purposeLabel": "Purchase purpose",
+    "purposeFirst": "First Home",
+    "purposeFirstSub": "Best LTV tier",
+    "purposeInvest": "2nd / Investment",
+    "purposeInvestSub": "60% / 65% max LTV",
+    "financingLabel": "Financing method",
+    "finMortgage": "Mortgage",
+    "finMortgageSub": "0.25% DLD reg fee",
+    "finCash": "Cash Buyer",
+    "finCashSub": "No mortgage reg fee",
+    "downPctLabel": "Down payment share",
+    "downMinTag": "Min",
+    "downCustomLabel": "Custom %",
+    "variantsSummary": "Variants & fee options",
+    "varOffPlan": "Off-plan property (CBUAE 50% LTV cap, no trustee fee)",
+    "varZeroBroker": "Direct from developer (0% broker commission)",
+    "varBrokerVat": "Include 5% UAE VAT on broker fee (2.10% total)",
+    "varMortgageAdmin": "Include AED 290 DLD mortgage admin & knowledge fee",
+    "heroKicker": "Estimated Closing Costs",
+    "heroPctOfPrice": "{pct}% of price",
+    "heroLtvPill": "Max {ltv}% LTV",
+    "heroCashPill": "100% Cash",
+    "metricLoan": "Mortgage loan ({ltv}% LTV)",
+    "metricCashLoan": "Mortgage loan",
+    "metricDown": "Down payment ({pct}%)",
+    "metricCash": "Total upfront cash",
+    "breakdownTitle": "Itemized Dubai closing fees",
+    "colFee": "Fee item",
+    "colBasis": "Rate / Basis",
+    "colAmount": "Amount",
+    "rowDld": "DLD transfer fee",
+    "rowDldBasis": "4.00% of price",
+    "rowTitleDeed": "Title deed issuance",
+    "rowOqood": "Oqood / Title deed fee",
+    "rowTitleBasis": "Fixed DLD fee",
+    "rowTrustee": "Registration trustee fee",
+    "rowTrusteeUnder": "AED 2,000 + 5% VAT (<\u00A0500k)",
+    "rowTrusteePlus": "AED 4,000 + 5% VAT (≥\u00A0500k)",
+    "rowTrusteeOffplan": "Waived (off-plan developer reg)",
+    "rowBroker": "Real estate broker fee",
+    "rowBrokerZero": "0% (direct developer)",
+    "rowBrokerVat": "2.00% + 5% VAT (2.10%)",
+    "rowBrokerNoVat": "2.00% (excl. VAT)",
+    "rowMortgageReg": "Mortgage registration",
+    "rowMortgageBasis": "0.25% of loan",
+    "rowMortgageZero": "Not applicable (cash)",
+    "rowMortgageAdmin": "DLD mortgage admin fee",
+    "rowMortgageAdminBasis": "Fixed DLD fee",
+    "rowTotal": "Total closing costs",
+    "noteOver5m": "Property exceeds AED 5,000,000: CBUAE first-home max LTV steps down to {ltv}% ({minDown}% min down payment).",
+    "noteUnder500k": "Price below AED 500,000 qualifies for the lower AED 2,000 (+5% VAT) Registration Trustee tier.",
+    "noteOffplan": "Off-plan properties are capped at 50% max LTV under CBUAE regulations regardless of residency or price.",
+    "noteCbuaeUpfront": "Per 2025 CBUAE guidance, closing fees (4% DLD + broker) are normally paid in cash upfront rather than financed.",
+    "shareResult": "Share",
+    "copySummary": "Copy summary",
+    "printSheet": "Print A4",
+    "resetBtn": "Reset",
+    "disclaimerShort": "For local estimation only — not formal legal, tax, or mortgage advice. Based on Dubai Land Department (DLD) & UAE Central Bank (CBUAE) 2025–2026 rules.",
+    "printSubtitle": "Dubai Property Closing Costs & CBUAE LTV Estimate (AE · 2025–2026)",
+    "printInputsHeading": "Assumptions",
+    "copiedToast": "Closing cost breakdown copied.",
+    "copyFailed": "Copy failed. Please select and copy from the screen.",
+    "shareCopied": "Shareable summary & link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "resetToast": "Reset to default Dubai example.",
+    "undoneToast": "Previous calculation restored.",
+    "undo": "Undo",
+    "errorText": "Saved preferences could not be loaded.",
+    "recoverBtn": "Reset state",
+    "rulesHeading": "Dubai DLD & CBUAE 2025–2026 Legal Basis",
+    "rulesDldNote": "Dubai Land Department (DLD) transfer fee is 4% of the purchase price plus AED 580 for Title Deed issuance. Resale transfers through a DLD Registration Trustee carry a fee of AED 2,000 + 5% VAT (below AED 500,000) or AED 4,000 + 5% VAT (AED 500,000 and above). Standard RERA agency commission is 2% + 5% UAE VAT. Mortgage registration with DLD is 0.25% of the loan amount (plus AED 290 optional admin fee).",
+    "rulesLtvNote": "UAE Central Bank (CBUAE) mortgage caps for ready first homes ≤ AED 5M: 85% LTV for UAE Nationals (15% down) and 80% LTV for Expats (20% down). Above AED 5M: 70% (UAE Nationals) and 65% (Expats). Second/investment homes: 65% (UAE Nationals) and 60% (Expats). Off-plan properties: 50% max LTV for all buyers.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built specifically for residential property purchases in Dubai, United Arab Emirates (AE). All calculations run 100% locally in your browser with zero tracking or uploads. For estimation only — not formal legal, tax, or mortgage advice. Confirm final figures with DLD, your Registration Trustee, and your lender.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1324,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -171,640 +1333,139 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Dubai Property DLD & LTV Estimate ({price})\nDLD Transfer (4%): {dld}\nTitle Deed: {titleDeed}\nTrustee Fee: {trustee}\nBroker Fee: {broker}\nMortgage Reg (0.25%): {mortgageReg}\nTotal Closing Costs: {closing} ({closingPct}%)\n{financingLine}\nTotal Upfront Cash: {cash}"
   },
   "ar": {
     "name": "العربية",
+    "appTitle": "رسوم أراضي دبي والتمويل",
+    "regionPill": "AE · 2025/26",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة وقواعد دبي والمركزي",
+    "close": "إغلاق",
+    "tabInputs": "العقار والتمويل",
+    "tabBreakdown": "تكاليف الإغلاق",
+    "stickyClosing": "الرسوم",
+    "stickyCash": "النقد المطلوب",
+    "lawReviewBanner": "تنبيه تنظيمي: المعدلات المعروضة تعكس لوائح دائرة الأراضي والمصرف المركزي 2025–2026. يرجى التحقق من أحدث التعاميم الرسمية قبل الإتمام.",
+    "priceLabel": "سعر شراء العقار (درهم إماراتي)",
+    "clearPrice": "مسح سعر العقار",
+    "residencyLabel": "إقامة المشتري (سقف التمويل المركزي)",
+    "resExpat": "مقيم وافد",
+    "resExpatSub": "تمويل حتى \u206680%\u2069",
+    "resUae": "مواطن إماراتي",
+    "resUaeSub": "تمويل حتى \u206685%\u2069",
+    "purposeLabel": "الغرض من الشراء",
+    "purposeFirst": "مسكن أول",
+    "purposeFirstSub": "أعلى نسبة تمويل",
+    "purposeInvest": "عقار ثانٍ / استثمار",
+    "purposeInvestSub": "حد أقصى \u206660%\u2069 / \u206665%\u2069",
+    "financingLabel": "طريقة التمويل",
+    "finMortgage": "تمويل عقاري",
+    "finMortgageSub": "رسوم رهن \u20660.25%\u2069",
+    "finCash": "شراء نقدي",
+    "finCashSub": "بدون رسوم تسجيل رهن",
+    "downPctLabel": "نسبة الدفعة الأولى",
+    "downMinTag": "الحد الأدنى",
+    "downCustomLabel": "نسبة مخصصة %",
+    "variantsSummary": "خيارات إضافية واستثناءات",
+    "varOffPlan": "عقار على الخارطة (حد تمويل 50%، بدون رسوم أمين)",
+    "varZeroBroker": "مباشرة من المطور (عمولة وسيط 0%)",
+    "varBrokerVat": "إضافة ضريبة القيمة المضافة 5% على عمولة الوسيط (2.10%)",
+    "varMortgageAdmin": "إضافة رسوم إدارة تسجيل الرهن (290 درهم)",
+    "heroKicker": "إجمالي رسوم الإغلاق التقديرية",
+    "heroPctOfPrice": "{pct}% من السعر",
+    "heroLtvPill": "أقصى تمويل {ltv}%",
+    "heroCashPill": "نقدي 100%",
+    "metricLoan": "قرض التمويل ({ltv}%)",
+    "metricCashLoan": "قرض التمويل",
+    "metricDown": "الدفعة الأولى ({pct}%)",
+    "metricCash": "إجمالي النقد المبدئي",
+    "breakdownTitle": "تفاصيل رسوم الشراء في دبي",
+    "colFee": "البند",
+    "colBasis": "المعدل / الأساس",
+    "colAmount": "المبلغ",
+    "rowDld": "رسوم نقل الملكية (DLD)",
+    "rowDldBasis": "4.00% من سعر الشراء",
+    "rowTitleDeed": "إصدار سند الملكية",
+    "rowOqood": "رسوم عقود / سند الملكية",
+    "rowTitleBasis": "رسوم ثابتة للدائرة",
+    "rowTrustee": "رسوم أمين التسجيل",
+    "rowTrusteeUnder": "2,000 درهم + 5% ضريبة (أقل من 500 ألف)",
+    "rowTrusteePlus": "4,000 درهم + 5% ضريبة (500 ألف فأكثر)",
+    "rowTrusteeOffplan": "معفى (تسجيل المطور على الخارطة)",
+    "rowBroker": "عمولة الوسيط العقاري",
+    "rowBrokerZero": "0% (مباشرة من المطور)",
+    "rowBrokerVat": "2.00% + 5% ضريبة (2.10%)",
+    "rowBrokerNoVat": "2.00% (بدون ضريبة)",
+    "rowMortgageReg": "رسوم تسجيل الرهن العقاري",
+    "rowMortgageBasis": "0.25% من قيمة القرض",
+    "rowMortgageZero": "لا ينطبق (شراء نقدي)",
+    "rowMortgageAdmin": "رسوم إدارة الرهن العقاري",
+    "rowMortgageAdminBasis": "رسوم ثابتة للدائرة",
+    "rowTotal": "إجمالي تكاليف الإغلاق",
+    "noteOver5m": "العقار يتجاوز 5,000,000 درهم: ينخفض سقف التمويل للمسكن الأول إلى {ltv}% (الحد الأدنى للدفعة {minDown}%).",
+    "noteUnder500k": "السعر أقل من 500,000 درهم يخضع للشريحة المخفضة لأمين التسجيل (2,000 درهم + 5% ضريبة).",
+    "noteOffplan": "العقارات على الخارطة تخضع لسقف تمويل 50% وفق لوائح المصرف المركزي بغض النظر عن الجنسية أو السعر.",
+    "noteCbuaeUpfront": "وفق توجيهات المصرف المركزي 2025، تُسدد رسوم الإغلاق (4% أراضي + الوسيط) نقداً مقدماً ولا تُموّل ضمن القرض.",
+    "shareResult": "مشاركة",
+    "copySummary": "نسخ الملخص",
+    "printSheet": "طباعة A4",
+    "resetBtn": "إعادة ضبط",
+    "disclaimerShort": "للتقدير المحلي فقط — لا يُعد استشارة قانونية أو ضريبية أو تمويلية رسمية. استناداً إلى لوائح دائرة الأراضي والأملاك بدبي والمصرف المركزي 2025–2026.",
+    "printSubtitle": "تقدير رسوم دائرة الأراضي ونسبة التمويل في دبي (AE · 2025–2026)",
+    "printInputsHeading": "المعطيات",
+    "copiedToast": "تم نسخ تفاصيل رسوم الإغلاق.",
+    "copyFailed": "تعذر النسخ. يرجى التحديد والنسخ يدوياً من الشاشة.",
+    "shareCopied": "تم نسخ الملخص والرابط.",
+    "shareFailed": "تعذر مشاركة الرابط أو نسخه.",
+    "resetToast": "تمت إعادة الضبط إلى المثال الافتراضي.",
+    "undoneToast": "تم استرجاع الحساب السابق.",
+    "undo": "تراجع",
+    "errorText": "تعذر تحميل الإعدادات المحفوظة.",
+    "recoverBtn": "إعادة ضبط الحالة",
+    "rulesHeading": "الأساس التنظيمي في دبي والإمارات 2025–2026",
+    "rulesDldNote": "رسوم التسجيل لدى دائرة الأراضي والأملاك بدبي هي 4% من قيمة العقار مضافاً إليها 580 درهم لإصدار سند الملكية. رسوم أمين التسجيل العقاري 2,000 درهم + 5% ضريبة قيمة مضافة (أقل من 500,000 درهم) أو 4,000 درهم + 5% ضريبة (500,000 درهم فأكثر). العمولة القياسية للوسيط 2% + 5% ضريبة، ورسوم تسجيل الرهن 0.25% من مبلغ القرض (مع رسوم إدارية اختيارية 290 درهم).",
+    "rulesLtvNote": "سقف التمويل العقاري (LTV) من المصرف المركزي للعقار الجاهز (المسكن الأول حتى 5 ملايين درهم): 85% للمواطنين (دفعة 15%) و80% للمقيمين (دفعة 20%). فوق 5 ملايين: 70% للمواطنين و65% للمقيمين. العقار الثاني أو الاستثماري: 65% للمواطنين و60% للمقيمين. العقار على الخارطة: 50% كحد أقصى للجميع.",
+    "regionHeading": "النطاق الجغرافي وإخلاء المسؤولية",
+    "regionNotice": "مصمم خصيصاً لعمليات شراء العقارات السكنية في دبي، الإمارات العربية المتحدة (AE). تعمل جميع الحسابات محلياً 100% دون رفع أي بيانات. للتقدير الاسترشادي فقط ولا يغني عن الاستشارة القانونية أو البنكية الرسمية؛ يرجى تأكيد الأرقام النهائية مع دائرة الأراضي وأمين التسجيل والبنك الممول.",
+    "moreApps": "تطبيقات أخرى من TaiOne ↗",
+    "moreAppsAria": "تطبيقات أخرى من TaiOne (يفتح في تبويب جديد)",
     "pastTitle": "سجل الإصدارات",
     "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "pastHint": "افتح إصداراً ثابتاً في علامة تبويب جديدة بإعدادات مستقلة أو نزّل ملف HTML الخاص به. يبقى تطبيقك الحالي دون تغيير.",
     "openPast": "فتح",
     "savePast": "تنزيل",
     "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
+    "pastLoading": "جاري التحميل…",
     "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "pastUnavailable": "اتصل بالإنترنت وأعد فتح سجل الإصدارات للمحاولة مرة أخرى.",
+    "installApple": "في Safari، المس مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر التثبيت أو الإضافة إلى الشاشة الرئيسية ثم اتبع الخطوات.",
+    "download": "تنزيل ملف HTML للعمل دون إنترنت",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح الصفحة.",
+    "updates": "لتحديث هذا التطبيق المثبت، اختر «التحقق من التحديثات وتثبيتها». يسري الإصدار الجديد في المرة القادمة.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML يعمل دون إنترنت. لن يحدّث ذلك التطبيق المثبت؛ نزّل الملف مجدداً للحصول على نسخة أحدث.",
+    "fixedVersion": "ملف HTML لا يحدّث نفسه تلقائياً حتى مع الاتصال بالإنترنت. نزّل الملف مجدداً للإصدار الأحدث.",
+    "author": "اسم TaiOne قريب من Taiwan. إذا سهّلت هذه الأدوات الصغيرة يومك، آمل أن تقرّب تايوان من قلبك قليلاً.",
     "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "checking": "جاري التحقق…",
+    "latest": "أنت تستخدم أحدث إصدار.",
+    "updated": "تم حفظ التحديث وسيُطبّق عند فتح التطبيق مجدداً.",
+    "updateFailed": "تعذر التحديث. حاول لاحقاً عند الاتصال بالإنترنت.",
+    "summaryTemplate": "تقدير رسوم أراضي دبي والتمويل ({price})\nرسوم الدائرة (4%): {dld}\nسند الملكية: {titleDeed}\nأمين التسجيل: {trustee}\nعمولة الوسيط: {broker}\nتسجيل الرهن (0.25%): {mortgageReg}\nإجمالي تكاليف الإغلاق: {closing} ({closingPct}%)\n{financingLine}\nإجمالي النقد المطلوب: {cash}"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -818,43 +1479,664 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Dubai Land Department (DLD) closing costs & UAE Central Bank (CBUAE) LTV calculation engine.
+// All monetary amounts are computed in integer fils (1 AED = 100 fils) for zero-tail-error conservation.
+
+(function (root) {
+  const LAW_META = Object.freeze({
+    region: 'AE',
+    taxYear: '2025-2026',
+    effectiveFrom: '2025-01-01',
+    reviewDue: '2027-06-30',
+    authority: 'Dubai Land Department (DLD) & Central Bank of the UAE (CBUAE)',
+    officialUrl: 'https://dubailand.gov.ae/en/eservices/real-estate-registration/'
+  });
+
+  const MAX_PRICE_AED = 500_000_000;
+  const DEFAULT_PRICE_AED = 2_000_000;
+  const DLD_RATE_BPS = 400; // 4.00%
+  const TITLE_DEED_FILS = 58_000; // AED 580
+  const TRUSTEE_THRESHOLD_FILS = 50_000_000; // AED 500,000
+  const TRUSTEE_UNDER_500K_FILS = 200_000; // AED 2,000
+  const TRUSTEE_500K_PLUS_FILS = 400_000; // AED 4,000
+  const BROKER_RATE_BPS = 200; // 2.00%
+  const VAT_RATE_PCT = 5; // 5% UAE VAT
+  const MORTGAGE_REG_BPS = 25; // 0.25%
+  const MORTGAGE_ADMIN_FILS = 29_000; // Optional AED 290 DLD admin/knowledge fee
+  const LTV_CLIFF_AED = 5_000_000;
+
+  function parseUtcDateEnd(isoDate) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+    if (!m) return NaN;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999);
+  }
+
+  function isLawReviewDue(nowMs = Date.now()) {
+    const dueMs = parseUtcDateEnd(LAW_META.reviewDue);
+    if (!Number.isFinite(dueMs)) return false;
+    return Number(nowMs) > dueMs;
+  }
+
+  function clampPriceAed(val, fallback = DEFAULT_PRICE_AED) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num < 0) return fallback;
+    return Math.min(MAX_PRICE_AED, Math.round(num * 100) / 100);
+  }
+
+  function toFils(aed) {
+    return Math.round(clampPriceAed(aed, 0) * 100);
+  }
+
+  function fromFils(fils) {
+    return Math.round(fils) / 100;
+  }
+
+  function getMaxLtvPct(options = {}) {
+    const residency = options.residency === 'uae' ? 'uae' : 'expat';
+    const purpose = options.purpose === 'investment' ? 'investment' : 'first';
+    const offPlan = Boolean(options.offPlan);
+    const priceAed = clampPriceAed(options.price, DEFAULT_PRICE_AED);
+
+    if (offPlan) return 50;
+    if (purpose === 'investment') {
+      return residency === 'uae' ? 65 : 60;
+    }
+    if (priceAed <= LTV_CLIFF_AED) {
+      return residency === 'uae' ? 85 : 80;
+    }
+    return residency === 'uae' ? 70 : 65;
+  }
+
+  function normalizeInput(input = {}) {
+    const priceAed = clampPriceAed(input.price, DEFAULT_PRICE_AED);
+    const residency = input.residency === 'uae' ? 'uae' : 'expat';
+    const purpose = input.purpose === 'investment' ? 'investment' : 'first';
+    const financing = input.financing === 'cash' ? 'cash' : 'mortgage';
+    const offPlan = Boolean(input.offPlan);
+    const zeroBroker = Boolean(input.zeroBroker);
+    const includeBrokerVat = input.includeBrokerVat === undefined ? true : Boolean(input.includeBrokerVat);
+    const includeMortgageAdmin = Boolean(input.includeMortgageAdmin);
+
+    const maxLtvPct = getMaxLtvPct({ price: priceAed, residency, purpose, offPlan });
+    const minDownPct = 100 - maxLtvPct;
+
+    let downPaymentPct = Number(input.downPaymentPct);
+    if (!Number.isFinite(downPaymentPct)) {
+      downPaymentPct = minDownPct;
+    }
+    downPaymentPct = Math.round(downPaymentPct);
+    if (financing === 'cash') {
+      downPaymentPct = 100;
+    } else {
+      downPaymentPct = Math.min(99, Math.max(minDownPct, downPaymentPct));
+    }
+
+    return {
+      priceAed,
+      residency,
+      purpose,
+      financing,
+      offPlan,
+      zeroBroker,
+      includeBrokerVat,
+      includeMortgageAdmin,
+      maxLtvPct,
+      minDownPct,
+      downPaymentPct
+    };
+  }
+
+  function calculateDubaiClosingCosts(rawInput = {}) {
+    const cfg = normalizeInput(rawInput);
+    const priceFils = toFils(cfg.priceAed);
+    const hasPrice = priceFils > 0;
+
+    // 1. DLD Transfer Fee (4%)
+    const dldFeeFils = hasPrice ? Math.round((priceFils * DLD_RATE_BPS) / 10_000) : 0;
+
+    // 2. Title Deed / Oqood Issuance (AED 580)
+    const titleDeedFils = hasPrice ? TITLE_DEED_FILS : 0;
+
+    // 3. Registration Trustee Fee (AED 2,000 if < 500k, AED 4,000 if >= 500k, + 5% VAT; 0 if off-plan developer reg)
+    let trusteeBaseFils = 0;
+    let trusteeTier = 'none';
+    if (hasPrice && !cfg.offPlan) {
+      if (priceFils < TRUSTEE_THRESHOLD_FILS) {
+        trusteeBaseFils = TRUSTEE_UNDER_500K_FILS;
+        trusteeTier = 'under500k';
+      } else {
+        trusteeBaseFils = TRUSTEE_500K_PLUS_FILS;
+        trusteeTier = '500kPlus';
+      }
+    } else if (hasPrice && cfg.offPlan) {
+      trusteeTier = 'offplan';
+    }
+    const trusteeVatFils = Math.round((trusteeBaseFils * VAT_RATE_PCT) / 100);
+    const trusteeTotalFils = trusteeBaseFils + trusteeVatFils;
+
+    // 4. Broker Fee (2% + optional 5% VAT, or 0% direct developer)
+    const brokerBaseFils = (hasPrice && !cfg.zeroBroker) ? Math.round((priceFils * BROKER_RATE_BPS) / 10_000) : 0;
+    const brokerVatFils = cfg.includeBrokerVat ? Math.round((brokerBaseFils * VAT_RATE_PCT) / 100) : 0;
+    const brokerTotalFils = brokerBaseFils + brokerVatFils;
+
+    // 5. Financing & Mortgage Registration (0.25% of loan amount)
+    const actualDownPct = cfg.financing === 'cash' ? 100 : cfg.downPaymentPct;
+    const actualLtvPct = 100 - actualDownPct;
+    const downPaymentFils = cfg.financing === 'cash'
+      ? priceFils
+      : Math.round((priceFils * actualDownPct) / 100);
+    const loanFils = priceFils - downPaymentFils; // Exact conservation: downPaymentFils + loanFils === priceFils
+
+    const mortgageRegFils = (cfg.financing === 'mortgage' && loanFils > 0)
+      ? Math.round((loanFils * MORTGAGE_REG_BPS) / 10_000)
+      : 0;
+    const mortgageAdminFils = (cfg.financing === 'mortgage' && loanFils > 0 && cfg.includeMortgageAdmin)
+      ? MORTGAGE_ADMIN_FILS
+      : 0;
+    const mortgageTotalFils = mortgageRegFils + mortgageAdminFils;
+
+    // Exact sum of itemized fees in integer fils
+    const closingCostsFils = dldFeeFils + titleDeedFils + trusteeTotalFils + brokerTotalFils + mortgageTotalFils;
+    const totalCashNeededFils = downPaymentFils + closingCostsFils;
+    const totalOutlayFils = priceFils + closingCostsFils;
+    const closingPct = priceFils > 0 ? (closingCostsFils / priceFils) * 100 : 0;
+
+    // Contextual statutory notes
+    const notes = [];
+    if (hasPrice && cfg.financing === 'mortgage' && !cfg.offPlan && cfg.purpose === 'first' && cfg.priceAed > LTV_CLIFF_AED) {
+      notes.push('over5m_ltv_drop');
+    }
+    if (hasPrice && !cfg.offPlan && priceFils < TRUSTEE_THRESHOLD_FILS) {
+      notes.push('under500k_trustee');
+    }
+    if (cfg.offPlan) {
+      notes.push('offplan_50_ltv');
+    }
+    if (cfg.financing === 'mortgage' && hasPrice) {
+      notes.push('cbuae_upfront_costs');
+    }
+
+    return {
+      config: cfg,
+      priceFils,
+      dldFeeFils,
+      titleDeedFils,
+      trusteeBaseFils,
+      trusteeVatFils,
+      trusteeTotalFils,
+      trusteeTier,
+      brokerBaseFils,
+      brokerVatFils,
+      brokerTotalFils,
+      downPaymentFils,
+      loanFils,
+      actualDownPct,
+      actualLtvPct,
+      mortgageRegFils,
+      mortgageAdminFils,
+      mortgageTotalFils,
+      closingCostsFils,
+      totalCashNeededFils,
+      totalOutlayFils,
+      closingPct,
+      notes,
+      // AED convenience fields
+      priceAed: fromFils(priceFils),
+      dldFeeAed: fromFils(dldFeeFils),
+      titleDeedAed: fromFils(titleDeedFils),
+      trusteeBaseAed: fromFils(trusteeBaseFils),
+      trusteeVatAed: fromFils(trusteeVatFils),
+      trusteeTotalAed: fromFils(trusteeTotalFils),
+      brokerBaseAed: fromFils(brokerBaseFils),
+      brokerVatAed: fromFils(brokerVatFils),
+      brokerTotalAed: fromFils(brokerTotalFils),
+      downPaymentAed: fromFils(downPaymentFils),
+      loanAed: fromFils(loanFils),
+      mortgageRegAed: fromFils(mortgageRegFils),
+      mortgageAdminAed: fromFils(mortgageAdminFils),
+      mortgageTotalAed: fromFils(mortgageTotalFils),
+      closingCostsAed: fromFils(closingCostsFils),
+      totalCashNeededAed: fromFils(totalCashNeededFils),
+      totalOutlayAed: fromFils(totalOutlayFils)
+    };
+  }
+
+  const api = {
+    LAW_META,
+    MAX_PRICE_AED,
+    DEFAULT_PRICE_AED,
+    LTV_CLIFF_AED,
+    isLawReviewDue,
+    clampPriceAed,
+    toFils,
+    fromFils,
+    getMaxLtvPct,
+    normalizeInput,
+    calculateDubaiClosingCosts
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.DubaiDLD = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
-const storageKey = 'ae-dld-buy.language';
-const language = el('language');
+const LANG_KEY = 'ae-dld-buy.language';
+const STATE_KEY = 'ae-dld-buy.state.v1';
+
+const DEFAULTS = Object.freeze({
+  price: 2_000_000,
+  residency: 'expat',
+  purpose: 'first',
+  financing: 'mortgage',
+  downPaymentPct: 20,
+  offPlan: false,
+  zeroBroker: false,
+  includeBrokerVat: true,
+  includeMortgageAdmin: false
+});
+
 const dialog = document.querySelector('dialog');
+const language = el('language');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+const priceInput = el('priceInput');
+const downPctInput = el('downPctInput');
+const errorBanner = el('errorBanner');
+const lawReviewBanner = el('lawReviewBanner');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+let undoSnapshot = null;
+let activeTab = 'inputs';
+let state = { ...DEFAULTS };
+
+function showErrorRecovery() {
+  if (errorBanner) errorBanner.hidden = false;
+}
+
+window.addEventListener('error', showErrorRecovery);
+window.addEventListener('unhandledrejection', showErrorRecovery);
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function hideToast() {
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toast.classList.remove('show');
+  undoBtn.hidden = true;
+  undoSnapshot = null;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 2000;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.undoState) {
+    undoSnapshot = { ...options.undoState };
+    undoBtn.hidden = false;
+  } else {
+    undoSnapshot = null;
+    undoBtn.hidden = true;
+  }
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
+  toastTimer = setTimeout(hideToast, durationMs);
 }
+
+undoBtn.onclick = () => {
+  if (!undoSnapshot) return;
+  const restored = { ...undoSnapshot };
+  hideToast();
+  applyState(restored, { syncInputs: true, save: true });
+  showToast(messages[currentLang()].undoneToast);
+};
+
+function formatAED(amount, forceDecimals = false) {
+  const num = Number(amount) || 0;
+  const hasFils = forceDecimals || Math.abs(num - Math.round(num)) > 0.001;
+  return 'AED ' + num.toLocaleString('en-US', {
+    minimumFractionDigits: hasFils ? 2 : 0,
+    maximumFractionDigits: hasFils ? 2 : 0
+  });
+}
+
+function formatInputPrice(num) {
+  if (!num || num <= 0) return '';
+  const hasFils = Math.abs(num - Math.round(num)) > 0.001;
+  return num.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: hasFils ? 2 : 0
+  });
+}
+
+function parsePriceText(raw) {
+  const cleaned = String(raw || '').replace(/[^0-9.]/g, '');
+  if (!cleaned) return 0;
+  const parts = cleaned.split('.');
+  const normalized = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('').slice(0, 2) : parts[0];
+  const val = Number(normalized);
+  if (!Number.isFinite(val) || val < 0) return 0;
+  return Math.min(val, window.DubaiDLD.MAX_PRICE_AED);
+}
+
+function sanitizeState(raw) {
+  if (!raw || typeof raw !== 'object') return { ...DEFAULTS };
+  const priceNum = Number(raw.price);
+  const price = Number.isFinite(priceNum) && priceNum >= 0
+    ? Math.min(Math.round(priceNum * 100) / 100, window.DubaiDLD.MAX_PRICE_AED)
+    : DEFAULTS.price;
+  const residency = raw.residency === 'uae' ? 'uae' : 'expat';
+  const purpose = raw.purpose === 'investment' ? 'investment' : 'first';
+  const financing = raw.financing === 'cash' ? 'cash' : 'mortgage';
+  const offPlan = Boolean(raw.offPlan);
+  const zeroBroker = Boolean(raw.zeroBroker);
+  const includeBrokerVat = raw.includeBrokerVat === undefined ? true : Boolean(raw.includeBrokerVat);
+  const includeMortgageAdmin = Boolean(raw.includeMortgageAdmin);
+  const maxLtv = window.DubaiDLD.getMaxLtvPct({ price, residency, purpose, offPlan });
+  const minDown = 100 - maxLtv;
+  const rawDown = Number(raw.downPaymentPct);
+  const downPaymentPct = financing === 'cash'
+    ? 100
+    : Math.min(99, Math.max(minDown, Number.isFinite(rawDown) ? Math.round(rawDown) : minDown));
+
+  return {
+    price,
+    residency,
+    purpose,
+    financing,
+    downPaymentPct,
+    offPlan,
+    zeroBroker,
+    includeBrokerVat,
+    includeMortgageAdmin
+  };
+}
+
+function hasDirtyState() {
+  return Object.keys(DEFAULTS).some(k => state[k] !== DEFAULTS[k]);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify({ schemaVersion: 1, ...state }));
+  } catch {}
+}
+
+function loadInitialState() {
+  const hash = location.hash ? location.hash.slice(1) : '';
+  if (hash) {
+    const p = new URLSearchParams(hash);
+    if (p.has('price') || p.has('residency') || p.has('purpose') || p.has('financing')) {
+      return sanitizeState({
+        price: p.has('price') ? Number(p.get('price')) : DEFAULTS.price,
+        residency: p.get('residency'),
+        purpose: p.get('purpose'),
+        financing: p.get('financing'),
+        downPaymentPct: p.has('down') ? Number(p.get('down')) : undefined,
+        offPlan: p.get('offplan') === '1',
+        zeroBroker: p.get('zerobroker') === '1',
+        includeBrokerVat: p.has('vat') ? p.get('vat') !== '0' : true,
+        includeMortgageAdmin: p.get('madmin') === '1'
+      });
+    }
+  }
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) return sanitizeState(JSON.parse(raw));
+  } catch {}
+  return { ...DEFAULTS };
+}
+
+function buildShareURL() {
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/ae-dld-buy/'
+    : location.origin + location.pathname;
+  const params = new URLSearchParams({
+    price: String(state.price),
+    residency: state.residency,
+    purpose: state.purpose,
+    financing: state.financing,
+    down: String(state.downPaymentPct),
+    offplan: state.offPlan ? '1' : '0',
+    zerobroker: state.zeroBroker ? '1' : '0',
+    vat: state.includeBrokerVat ? '1' : '0',
+    madmin: state.includeMortgageAdmin ? '1' : '0'
+  });
+  return `${base}#${params.toString()}`;
+}
+
+function formatTemplate(str, vars) {
+  return String(str || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+}
+
+function setMobileTab(tab) {
+  activeTab = tab === 'breakdown' ? 'breakdown' : 'inputs';
+  el('tabInputs').setAttribute('aria-selected', String(activeTab === 'inputs'));
+  el('tabBreakdown').setAttribute('aria-selected', String(activeTab === 'breakdown'));
+  el('inputsPanel').classList.toggle('tab-inactive', activeTab !== 'inputs');
+  el('resultPanel').classList.toggle('tab-inactive', activeTab !== 'breakdown');
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = window.DubaiDLD.calculateDubaiClosingCosts(state);
+  const cfg = res.config;
+
+  // Keep state downPaymentPct synced to enforced CBUAE floor when mortgage is selected
+  if (cfg.financing === 'mortgage') {
+    state.downPaymentPct = cfg.downPaymentPct;
+  }
+
+  // Law reviewDue banner
+  if (lawReviewBanner) {
+    lawReviewBanner.hidden = !window.DubaiDLD.isLawReviewDue();
+  }
+
+  // Sync segmented radio buttons
+  for (const btn of document.querySelectorAll('#residencyGroup [data-residency]')) {
+    btn.setAttribute('aria-checked', String(btn.dataset.residency === cfg.residency));
+  }
+  for (const btn of document.querySelectorAll('#purposeGroup [data-purpose]')) {
+    btn.setAttribute('aria-checked', String(btn.dataset.purpose === cfg.purpose));
+  }
+  for (const btn of document.querySelectorAll('#financingGroup [data-financing]')) {
+    btn.setAttribute('aria-checked', String(btn.dataset.financing === cfg.financing));
+  }
+
+  // Price preset pills
+  for (const btn of document.querySelectorAll('.preset-row [data-price]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.price) === cfg.priceAed));
+  }
+
+  // Down payment group visibility & controls
+  const downGroup = el('downPaymentGroup');
+  const isMortgage = cfg.financing === 'mortgage';
+  downGroup.hidden = !isMortgage;
+  if (isMortgage) {
+    el('ltvCapNote').textContent = code === 'ar'
+      ? `الحد الأقصى \u2066${cfg.maxLtvPct}%\u2069`
+      : `CBUAE max ${cfg.maxLtvPct}% LTV`;
+    el('downMinBtn').textContent = `${t.downMinTag} (${cfg.minDownPct}%)`;
+    el('downMinBtn').setAttribute('aria-pressed', String(cfg.downPaymentPct === cfg.minDownPct));
+    for (const btn of document.querySelectorAll('.down-presets [data-down]')) {
+      if (btn.dataset.down === 'min') continue;
+      const val = Number(btn.dataset.down);
+      btn.disabled = val < cfg.minDownPct;
+      btn.setAttribute('aria-pressed', String(cfg.downPaymentPct === val));
+    }
+    downPctInput.min = String(cfg.minDownPct);
+    if (document.activeElement !== downPctInput) {
+      downPctInput.value = String(cfg.downPaymentPct);
+    }
+  }
+
+  // Variant switches
+  el('toggleOffPlan').setAttribute('aria-checked', String(cfg.offPlan));
+  el('toggleZeroBroker').setAttribute('aria-checked', String(cfg.zeroBroker));
+  el('toggleBrokerVat').setAttribute('aria-checked', String(cfg.includeBrokerVat));
+  el('toggleBrokerVat').disabled = cfg.zeroBroker;
+  el('toggleMortgageAdmin').setAttribute('aria-checked', String(cfg.includeMortgageAdmin));
+  el('toggleMortgageAdmin').disabled = !isMortgage;
+
+  // Hero & metrics
+  const closingStr = formatAED(res.closingCostsAed);
+  const cashStr = formatAED(res.totalCashNeededAed);
+  el('heroClosing').textContent = closingStr;
+  el('stickyClosingVal').textContent = closingStr;
+  el('stickyCashVal').textContent = cashStr;
+  el('closingPctPill').textContent = formatTemplate(t.heroPctOfPrice, { pct: res.closingPct.toFixed(2) });
+  el('ltvPill').textContent = isMortgage
+    ? formatTemplate(t.heroLtvPill, { ltv: cfg.maxLtvPct })
+    : t.heroCashPill;
+
+  el('metricLoanLabel').textContent = isMortgage
+    ? formatTemplate(t.metricLoan, { ltv: res.actualLtvPct })
+    : t.metricCashLoan;
+  el('metricLoanValue').textContent = formatAED(res.loanAed);
+  el('metricDownLabel').textContent = formatTemplate(t.metricDown, { pct: res.actualDownPct });
+  el('metricDownValue').textContent = formatAED(res.downPaymentAed);
+  el('metricCashValue').textContent = cashStr;
+
+  // Breakdown rows
+  const trusteeBasis = res.trusteeTier === 'under500k'
+    ? t.rowTrusteeUnder
+    : res.trusteeTier === 'offplan'
+      ? t.rowTrusteeOffplan
+      : t.rowTrusteePlus;
+  const brokerBasis = cfg.zeroBroker
+    ? t.rowBrokerZero
+    : cfg.includeBrokerVat ? t.rowBrokerVat : t.rowBrokerNoVat;
+  const mortgageBasis = isMortgage ? t.rowMortgageBasis : t.rowMortgageZero;
+
+  const rows = [
+    { label: t.rowDld, basis: t.rowDldBasis, amount: formatAED(res.dldFeeAed) },
+    { label: cfg.offPlan ? t.rowOqood : t.rowTitleDeed, basis: t.rowTitleBasis, amount: formatAED(res.titleDeedAed) },
+    { label: t.rowTrustee, basis: trusteeBasis, amount: formatAED(res.trusteeTotalAed) },
+    { label: t.rowBroker, basis: brokerBasis, amount: formatAED(res.brokerTotalAed) },
+    { label: t.rowMortgageReg, basis: mortgageBasis, amount: formatAED(res.mortgageRegAed) }
+  ];
+  if (cfg.includeMortgageAdmin && isMortgage && res.loanFils > 0) {
+    rows.push({
+      label: t.rowMortgageAdmin,
+      basis: t.rowMortgageAdminBasis,
+      amount: formatAED(res.mortgageAdminAed)
+    });
+  }
+
+  const tbody = el('breakdownBody');
+  tbody.textContent = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    td1.textContent = r.label;
+    const td2 = document.createElement('td');
+    td2.textContent = r.basis;
+    const td3 = document.createElement('td');
+    td3.className = 'num';
+    td3.dir = 'ltr';
+    td3.textContent = r.amount;
+    tr.append(td1, td2, td3);
+    tbody.append(tr);
+  }
+  el('tableTotal').textContent = closingStr;
+
+  // Print metadata summary
+  const resText = cfg.residency === 'uae' ? t.resUae : t.resExpat;
+  const purpText = cfg.purpose === 'investment' ? t.purposeInvest : t.purposeFirst;
+  const finText = isMortgage ? `${t.finMortgage} (${res.actualLtvPct}% LTV)` : t.finCash;
+  el('printMeta').textContent = `${t.printInputsHeading}: ${formatAED(res.priceAed)} · ${resText} · ${purpText} · ${finText}`;
+
+  // Contextual notices
+  const noticesEl = el('notices');
+  noticesEl.textContent = '';
+  const noteConfig = {
+    over5m_ltv_drop: {
+      warn: true,
+      text: formatTemplate(t.noteOver5m, { ltv: cfg.maxLtvPct, minDown: cfg.minDownPct })
+    },
+    under500k_trustee: { warn: false, text: t.noteUnder500k },
+    offplan_50_ltv: { warn: false, text: t.noteOffplan },
+    cbuae_upfront_costs: { warn: false, text: t.noteCbuaeUpfront }
+  };
+  for (const key of res.notes) {
+    const item = noteConfig[key];
+    if (!item) continue;
+    const div = document.createElement('div');
+    div.className = item.warn ? 'notice-item notice-warn' : 'notice-item';
+    div.textContent = item.text;
+    noticesEl.append(div);
+  }
+}
+
+function buildSummaryText() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = window.DubaiDLD.calculateDubaiClosingCosts(state);
+  const financingLine = res.config.financing === 'mortgage'
+    ? `${formatTemplate(t.metricLoan, { ltv: res.actualLtvPct })}: ${formatAED(res.loanAed)} | ${formatTemplate(t.metricDown, { pct: res.actualDownPct })}: ${formatAED(res.downPaymentAed)}`
+    : `${t.finCash}: ${formatAED(res.priceAed)}`;
+  const mortgagePart = res.config.includeMortgageAdmin && res.mortgageAdminFils > 0
+    ? `${formatAED(res.mortgageRegAed)} (+ ${formatAED(res.mortgageAdminAed)} admin)`
+    : formatAED(res.mortgageRegAed);
+  return formatTemplate(t.summaryTemplate, {
+    price: formatAED(res.priceAed),
+    dld: formatAED(res.dldFeeAed),
+    titleDeed: formatAED(res.titleDeedAed),
+    trustee: formatAED(res.trusteeTotalAed),
+    broker: formatAED(res.brokerTotalAed),
+    mortgageReg: mortgagePart,
+    closing: formatAED(res.closingCostsAed),
+    closingPct: res.closingPct.toFixed(2),
+    financingLine,
+    cash: formatAED(res.totalCashNeededAed)
+  });
+}
+
+function applyState(nextState, options = {}) {
+  state = sanitizeState(nextState);
+  if (options.syncInputs) {
+    priceInput.value = formatInputPrice(state.price);
+    downPctInput.value = String(state.downPaymentPct);
+  }
+  if (options.save !== false) saveState();
+  render();
+}
+
+// Language setup (R127: inside Help dialog)
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close', 'clearPrice']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    if (t[node.dataset.text]) node.textContent = t[node.dataset.text];
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
@@ -863,70 +2145,201 @@ function translate() {
     const params = new URLSearchParams({ app: 'ae-dld-buy', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  render();
 }
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+
+// Mobile tab switching
+el('tabInputs').onclick = () => setMobileTab('inputs');
+el('tabBreakdown').onclick = () => setMobileTab('breakdown');
+
+// Inputs wiring
+function updatePriceAndTrackMinDown(nextPrice, syncInputs) {
+  const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
+  const nextMin = 100 - window.DubaiDLD.getMaxLtvPct({ ...state, price: nextPrice });
+  const nextDown = state.downPaymentPct === prevMin ? nextMin : state.downPaymentPct;
+  applyState({ ...state, price: nextPrice, downPaymentPct: nextDown }, { syncInputs, save: true });
+}
+
+priceInput.oninput = () => {
+  const parsed = parsePriceText(priceInput.value);
+  updatePriceAndTrackMinDown(parsed, false);
+};
+
+priceInput.onblur = () => {
+  priceInput.value = formatInputPrice(state.price);
+};
+
+el('clearPrice').onclick = () => {
+  updatePriceAndTrackMinDown(0, false);
+  priceInput.value = '';
+  priceInput.focus();
+};
+
+for (const btn of document.querySelectorAll('.preset-row [data-price]')) {
+  btn.onclick = () => {
+    const nextPrice = Number(btn.dataset.price);
+    updatePriceAndTrackMinDown(nextPrice, true);
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+for (const btn of document.querySelectorAll('#residencyGroup [data-residency]')) {
+  btn.onclick = () => {
+    const nextRes = btn.dataset.residency;
+    const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
+    const nextMin = 100 - window.DubaiDLD.getMaxLtvPct({ ...state, residency: nextRes });
+    const nextDown = state.downPaymentPct === prevMin ? nextMin : state.downPaymentPct;
+    applyState({ ...state, residency: nextRes, downPaymentPct: nextDown }, { syncInputs: true, save: true });
+  };
+}
+
+for (const btn of document.querySelectorAll('#purposeGroup [data-purpose]')) {
+  btn.onclick = () => {
+    const nextPurpose = btn.dataset.purpose;
+    const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
+    const nextMin = 100 - window.DubaiDLD.getMaxLtvPct({ ...state, purpose: nextPurpose });
+    const nextDown = state.downPaymentPct === prevMin ? nextMin : state.downPaymentPct;
+    applyState({ ...state, purpose: nextPurpose, downPaymentPct: nextDown }, { syncInputs: true, save: true });
+  };
+}
+
+for (const btn of document.querySelectorAll('#financingGroup [data-financing]')) {
+  btn.onclick = () => {
+    const nextFin = btn.dataset.financing;
+    const minDown = 100 - window.DubaiDLD.getMaxLtvPct(state);
+    const nextDown = nextFin === 'cash' ? 100 : (state.downPaymentPct >= 100 ? minDown : state.downPaymentPct);
+    applyState({ ...state, financing: nextFin, downPaymentPct: nextDown }, { syncInputs: true, save: true });
+  };
+}
+
+el('downMinBtn').onclick = () => {
+  const minDown = 100 - window.DubaiDLD.getMaxLtvPct(state);
+  applyState({ ...state, downPaymentPct: minDown }, { syncInputs: true, save: true });
+};
+
+for (const btn of document.querySelectorAll('.down-presets [data-down]')) {
+  if (btn.dataset.down === 'min') continue;
+  btn.onclick = () => {
+    applyState({ ...state, downPaymentPct: Number(btn.dataset.down) }, { syncInputs: true, save: true });
+  };
+}
+
+downPctInput.oninput = () => {
+  const raw = Number(downPctInput.value);
+  if (!Number.isFinite(raw)) return;
+  const minDown = 100 - window.DubaiDLD.getMaxLtvPct(state);
+  state.downPaymentPct = Math.min(99, Math.max(minDown, Math.round(raw)));
+  saveState();
+  render();
+};
+
+downPctInput.onblur = () => {
+  downPctInput.value = String(state.downPaymentPct);
+};
+
+function toggleVariant(key) {
+  const next = { ...state, [key]: !state[key] };
+  if (key === 'offPlan') {
+    const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
+    const nextMin = 100 - window.DubaiDLD.getMaxLtvPct(next);
+    if (state.downPaymentPct === prevMin || next.downPaymentPct < nextMin) {
+      next.downPaymentPct = nextMin;
+    }
+  }
+  applyState(next, { syncInputs: true, save: true });
+}
+
+el('toggleOffPlan').onclick = () => toggleVariant('offPlan');
+el('toggleZeroBroker').onclick = () => toggleVariant('zeroBroker');
+el('toggleBrokerVat').onclick = () => toggleVariant('includeBrokerVat');
+el('toggleMortgageAdmin').onclick = () => toggleVariant('includeMortgageAdmin');
+
+// Action bar
+async function copyText(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const ok = await copyText(buildSummaryText());
+  showToast(ok ? t.copiedToast : t.copyFailed);
+};
+
+el('shareResult').onclick = async () => {
+  const t = messages[currentLang()];
+  const shareUrl = buildShareURL();
+  const title = document.title;
+  const text = buildSummaryText();
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(`${text}\n${shareUrl}`);
+  showToast(ok ? t.shareCopied : t.shareFailed);
+};
+
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const previous = { ...state };
+  applyState({ ...DEFAULTS }, { syncInputs: true, save: true });
+  showToast(t.resetToast, { undoState: previous, durationMs: 3600 });
+};
+
+el('recoverBtn').onclick = () => {
+  try { localStorage.removeItem(STATE_KEY); } catch {}
+  if (errorBanner) errorBanner.hidden = true;
+  applyState({ ...DEFAULTS }, { syncInputs: true, save: true });
+};
+
+// Initialize
+state = loadInitialState();
+priceInput.value = formatInputPrice(state.price);
+downPctInput.value = String(state.downPaymentPct);
+setMobileTab('inputs');
+translate();
 </script>
 </body>
 </html>

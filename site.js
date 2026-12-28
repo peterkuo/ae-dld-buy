@@ -1,8 +1,9 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Preserve user edits across manual updates.
 function canApplyUpdate() {
-  return count === 0;
+  if (typeof hasDirtyState === 'function') return !hasDirtyState();
+  return typeof count === 'number' ? count === 0 : true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
