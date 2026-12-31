@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AE-DLD-PRICE: Strict positive AED property price parser (1.00..500000000.00, 2 decimal places / fils, ungrouped, unsigned)",
+      "regional": true
+    },
+    "purchasePriceField": {
+      "kind": "field",
+      "basis": "Purchase price in AED (1.00..500000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "mortgageLoanField": {
+      "kind": "field",
+      "basis": "Mortgage loan principal in AED (0.00..purchasePriceAed, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "propertyTypeField": {
+      "kind": "field",
+      "basis": "Property type enum (ready / off_plan)",
+      "regional": true
+    },
+    "buyerResidencyField": {
+      "kind": "field",
+      "basis": "Buyer residency enum (expat / uae_national)",
+      "regional": true
+    },
+    "purchasePurposeField": {
+      "kind": "field",
+      "basis": "Purchase purpose enum (first_home / investment)",
+      "regional": true
+    },
+    "brokerCommissionField": {
+      "kind": "field",
+      "basis": "Broker commission option enum (standard_2pct_vat / direct_0pct)",
+      "regional": true
+    },
+    "trustee500kCliff": {
+      "kind": "boundary",
+      "basis": "DLD Trustee fee cliff: <= AED 500,000.00 pays AED 2,000 + 5% VAT (AED 2,100.00); > AED 500,000.00 pays AED 4,000 + 5% VAT (AED 4,200.00)",
+      "regional": true
+    },
+    "cbuae5mLtvCliff": {
+      "kind": "boundary",
+      "basis": "CBUAE First-Home Expat LTV cliff: <= AED 5,000,000.00 allows 80% LTV; > AED 5,000,000.00 drops to 65% LTV",
+      "regional": true
+    },
+    "cbuaeLoanCapCliff": {
+      "kind": "boundary",
+      "basis": "CBUAE 80% LTV cap on default AED 2,000,000 expat first home: <= AED 1,600,000.00 is within cap (false); AED 1,600,000.01 exceeds cap (true)",
+      "regional": true
+    }
+  }
+}

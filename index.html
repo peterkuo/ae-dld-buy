@@ -4,20 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="region" content="AE">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Dubai DLD 4% &amp; LTV Calculator — estimate 4% Dubai Land Department transfer fee, AED 580 title deed, trustee fee (AED 2k/4k+VAT), 2% broker fee, 0.25% mortgage registration, and UAE Central Bank LTV caps offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Calculate 2026 Dubai property purchase fees offline: 4% DLD transfer fee, trustee fee cliff (AED 2,100 <= 500k / AED 4,200 > 500k incl. 5% VAT), AED 580 title deed, 0.25% + AED 290 mortgage registration, 2%+VAT broker commission, and CBUAE LTV caps.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Dubai DLD 4% &amp; LTV Calc">
-  <meta property="og:description" content="Calculate Dubai property closing costs (4% DLD + AED 580 title deed + trustee + 2% broker + 0.25% mortgage reg) and UAE Central Bank 80%/85% LTV limits offline.">
-  <title>Dubai DLD 4% &amp; LTV Calc</title>
+  <meta property="og:title" content="Dubai DLD 4% &amp; LTV Calc (UAE)">
+  <meta property="og:description" content="Offline 2026 calculator for Dubai Land Department 4% transfer fee, AED 500k trustee fee cliff, 0.25% + AED 290 mortgage registration, and CBUAE LTV limits.">
+  <title>Dubai DLD 4% &amp; LTV Calc (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -26,289 +29,205 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main data-region="AE">
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
-        <strong data-text="appTitle">Dubai DLD 4% &amp; LTV Calc</strong>
-        <span class="version-line" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V9.5L12 5l6 4.5V18M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Dubai DLD 4% &amp; LTV 2026</strong>
+        </div>
+        <span class="sub" data-text="appSub">4% Transfer · Trustee AED 2.1k/4.2k · 0.25%+290 Mortgage · CBUAE LTV</span>
       </div>
-      <div class="topbar-actions">
-        <span class="region-pill" dir="ltr" data-text="regionPill" title="United Arab Emirates · Dubai (AE)">AE · 2025/26</span>
-        <button id="help" type="button" aria-label="Help &amp; DLD / CBUAE Rules" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="ar">العربية</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ae-dld-buy-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <div id="errorBanner" class="error-banner" role="alert" hidden>
-      <span data-text="errorText">Saved preferences could not be loaded.</span>
-      <button id="recoverBtn" type="button" data-text="recoverBtn">Reset state</button>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Dubai DLD 2026 (4% Transfer · Trustee ≤500k AED 2,100 / &gt;500k AED 4,200 · 0.25%+AED 290 Mortgage) &amp; CBUAE LTV Caps</span>
     </div>
 
-    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 7v4m0 3h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-text="lawReviewBanner">Statutory notice: Rates shown reflect 2025–2026 DLD &amp; CBUAE guidelines. Verify the latest official circular before closing.</span>
-    </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="mobile-bar">
-      <div class="mobile-tabs" role="tablist" aria-label="Calculator sections">
-        <button id="tabInputs" type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="inputs" data-text="tabInputs">Property &amp; LTV</button>
-        <button id="tabBreakdown" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="breakdown" data-text="tabBreakdown">Closing Costs</button>
-      </div>
-      <div class="mobile-sticky" aria-live="polite">
-        <span class="sticky-item">
-          <small data-text="stickyClosing">Closing</small>
-          <strong id="stickyClosingVal" dir="ltr">AED 130,780</strong>
-        </span>
-        <span class="sticky-sep" aria-hidden="true">·</span>
-        <span class="sticky-item">
-          <small data-text="stickyCash">Upfront cash</small>
-          <strong id="stickyCashVal" dir="ltr">AED 530,780</strong>
-        </span>
-      </div>
-    </div>
+    <section class="mobile-summary-strip" aria-label="Dubai Closing Cost Summary">
+      <div class="ms-item"><span data-text="msClosing">Closing Costs</span><strong id="msClosingVal">AED 126,780.00</strong></div>
+      <div class="ms-item"><span data-text="msDld">DLD Govt Fees</span><strong id="msDldVal">AED 84,780.00</strong></div>
+      <div class="ms-item"><span data-text="msUpfront">Upfront Cash</span><strong id="msUpfrontVal">AED 2,126,780.00</strong></div>
+    </section>
 
-    <div class="workspace">
-      <section id="inputsPanel" class="panel inputs-panel" aria-label="Property details">
-        <div class="field-group">
-          <label class="field-label" for="priceInput" data-text="priceLabel">Property purchase price (AED)</label>
-          <div class="price-box">
-            <span class="currency-prefix" dir="ltr" aria-hidden="true">AED</span>
-            <input id="priceInput" type="text" inputmode="decimal" size="1" autocomplete="off" spellcheck="false" value="2,000,000">
-            <button id="clearPrice" type="button" class="clear-btn" aria-label="Clear purchase price">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Property, Mortgage &amp; Buyer Profile (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="cash2m" data-text="presetCash2m">Cash AED 2M</button>
+          <button type="button" class="chip" data-preset="mortgage80" data-text="presetMortgage80">80% Loan (2M)</button>
+          <button type="button" class="chip" data-preset="studio500k" data-text="presetStudio500k">500k Cliff</button>
+          <button type="button" class="chip" data-preset="offplan3m" data-text="presetOffplan3m">Off-Plan 3M</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="purchasePriceAed" data-text="lblPrice">Purchase Price (AED)</label>
+            <input id="purchasePriceAed" name="purchasePriceAed" type="text" inputmode="decimal" autocomplete="off" value="2000000.00">
+            <small class="hint" data-text="hintPrice">Property price or DLD valuation (1–500,000,000 AED, ungrouped). ≤500,000 pays AED 2,100 trustee fee; &gt;500,000 pays AED 4,200.</small>
           </div>
-          <div class="preset-row" role="group" aria-label="Quick price presets">
-            <button type="button" class="chip-btn" data-price="1000000" dir="ltr">1M</button>
-            <button type="button" class="chip-btn" data-price="2000000" dir="ltr">2M</button>
-            <button type="button" class="chip-btn" data-price="3500000" dir="ltr">3.5M</button>
-            <button type="button" class="chip-btn" data-price="5000000" dir="ltr">5M</button>
-            <button type="button" class="chip-btn" data-price="7500000" dir="ltr">7.5M</button>
+          <div class="field">
+            <label for="mortgageLoanAed" data-text="lblMortgage">Mortgage Loan (AED)</label>
+            <input id="mortgageLoanAed" name="mortgageLoanAed" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintMortgage">Bank loan principal (0 for cash; must be ≤ purchase price). Triggers 0.25% + AED 290 DLD mortgage registration.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="propertyType" data-text="lblPropertyType">Property Type</label>
+            <select id="propertyType" name="propertyType">
+              <option value="ready" data-text="propReady" selected>Ready (Secondary)</option>
+              <option value="off_plan" data-text="propOffPlan">Off-Plan (Oqood)</option>
+            </select>
+            <small class="hint" data-text="hintPropertyType">Ready transfers incur DLD trustee fee. Off-plan has AED 0 trustee fee and 50% CBUAE max LTV.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="buyerResidency" data-text="lblResidency">Buyer Residency (CBUAE)</label>
+            <select id="buyerResidency" name="buyerResidency">
+              <option value="expat" data-text="resExpat" selected>Expat Resident</option>
+              <option value="uae_national" data-text="resUae">UAE National</option>
+            </select>
+            <small class="hint" data-text="hintResidency">First-home max LTV: ≤5M is 80% Expat / 85% UAE National; &gt;5M drops to 65% / 70%.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="purchasePurpose" data-text="lblPurpose">Purchase Purpose</label>
+            <select id="purchasePurpose" name="purchasePurpose">
+              <option value="first_home" data-text="purpFirst" selected>First Home</option>
+              <option value="investment" data-text="purpInvest">2nd / Investment</option>
+            </select>
+            <small class="hint" data-text="hintPurpose">2nd or investment properties are capped at 60% LTV (Expat) or 65% LTV (UAE National).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="brokerCommission" data-text="lblBroker">Broker Commission</label>
+            <select id="brokerCommission" name="brokerCommission">
+              <option value="standard_2pct_vat" data-text="brokerStd" selected>2% + 5% VAT (2.10%)</option>
+              <option value="direct_0pct" data-text="brokerDirect">Direct Developer (0%)</option>
+            </select>
+            <small class="hint" data-text="hintBroker">Standard Dubai agency fee is 2% + 5% UAE VAT; direct developer purchases are usually 0%.</small>
           </div>
         </div>
 
-        <div class="field-group">
-          <div class="field-label" data-text="residencyLabel">Buyer residency (CBUAE LTV)</div>
-          <div id="residencyGroup" class="segmented" role="radiogroup" aria-label="Buyer residency">
-            <button type="button" class="seg-btn" data-residency="expat" role="radio" aria-checked="true">
-              <span class="seg-main" data-text="resExpat">Expat Resident</span>
-              <span class="seg-sub" data-text="resExpatSub">Up to 80% LTV</span>
-            </button>
-            <button type="button" class="seg-btn" data-residency="uae" role="radio" aria-checked="false">
-              <span class="seg-main" data-text="resUae">UAE National</span>
-              <span class="seg-sub" data-text="resUaeSub">Up to 85% LTV</span>
-            </button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
-
-        <div class="two-col-fields">
-          <div class="field-group">
-            <div class="field-label" data-text="purposeLabel">Purchase purpose</div>
-            <div id="purposeGroup" class="segmented" role="radiogroup" aria-label="Purchase purpose">
-              <button type="button" class="seg-btn" data-purpose="first" role="radio" aria-checked="true">
-                <span class="seg-main" data-text="purposeFirst">First Home</span>
-                <span class="seg-sub" data-text="purposeFirstSub">Best LTV tier</span>
-              </button>
-              <button type="button" class="seg-btn" data-purpose="investment" role="radio" aria-checked="false">
-                <span class="seg-main" data-text="purposeInvest">2nd / Investment</span>
-                <span class="seg-sub" data-text="purposeInvestSub">60% / 65% max LTV</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label" data-text="financingLabel">Financing method</div>
-            <div id="financingGroup" class="segmented" role="radiogroup" aria-label="Financing method">
-              <button type="button" class="seg-btn" data-financing="mortgage" role="radio" aria-checked="true">
-                <span class="seg-main" data-text="finMortgage">Mortgage</span>
-                <span class="seg-sub" data-text="finMortgageSub">0.25% DLD reg fee</span>
-              </button>
-              <button type="button" class="seg-btn" data-financing="cash" role="radio" aria-checked="false">
-                <span class="seg-main" data-text="finCash">Cash Buyer</span>
-                <span class="seg-sub" data-text="finCashSub">No mortgage reg fee</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div id="downPaymentGroup" class="field-group">
-          <div class="field-head-inline">
-            <label class="field-label" for="downPctInput" data-text="downPctLabel">Down payment share</label>
-            <span id="ltvCapNote" class="inline-badge">CBUAE max 80% LTV</span>
-          </div>
-          <div class="down-controls">
-            <div class="down-presets" role="group" aria-label="Down payment percentage presets">
-              <button id="downMinBtn" type="button" class="chip-btn" data-down="min">Min (20%)</button>
-              <button type="button" class="chip-btn" data-down="25" dir="ltr">25%</button>
-              <button type="button" class="chip-btn" data-down="35" dir="ltr">35%</button>
-              <button type="button" class="chip-btn" data-down="50" dir="ltr">50%</button>
-            </div>
-            <div class="pct-box">
-              <input id="downPctInput" type="number" inputmode="numeric" size="1" min="15" max="99" step="1" value="20" aria-label="Down payment percentage">
-              <span class="pct-suffix" aria-hidden="true">%</span>
-            </div>
-          </div>
-        </div>
-
-        <details id="variantsDetails" class="variants-box">
-          <summary data-text="variantsSummary">Variants &amp; fee options</summary>
-          <div class="variants-body">
-            <button id="toggleOffPlan" type="button" class="switch-row" role="switch" aria-checked="false">
-              <span class="switch-label" data-text="varOffPlan">Off-plan property (CBUAE 50% LTV cap, no trustee fee)</span>
-              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
-            </button>
-            <button id="toggleZeroBroker" type="button" class="switch-row" role="switch" aria-checked="false">
-              <span class="switch-label" data-text="varZeroBroker">Direct from developer (0% broker commission)</span>
-              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
-            </button>
-            <button id="toggleBrokerVat" type="button" class="switch-row" role="switch" aria-checked="true">
-              <span class="switch-label" data-text="varBrokerVat">Include 5% UAE VAT on broker fee (2.10% total)</span>
-              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
-            </button>
-            <button id="toggleMortgageAdmin" type="button" class="switch-row" role="switch" aria-checked="false">
-              <span class="switch-label" data-text="varMortgageAdmin">Include AED 290 DLD mortgage admin &amp; knowledge fee</span>
-              <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
-            </button>
-          </div>
-        </details>
       </section>
 
-      <section id="resultPanel" class="panel result-panel" aria-label="Closing cost breakdown">
-        <div class="print-only-header">
-          <h1 data-text="appTitle">Dubai DLD 4% &amp; LTV Calc</h1>
-          <p data-text="printSubtitle">Dubai Property Closing Costs &amp; CBUAE LTV Estimate (AE · 2025–2026)</p>
-          <div id="printMeta" class="print-meta"></div>
-        </div>
-
-        <div class="result-hero">
-          <div class="result-head">
-            <span class="result-kicker" data-text="heroKicker">Estimated Closing Costs</span>
-            <div class="hero-pills">
-              <span id="closingPctPill" class="status-pill" dir="ltr">6.54% of price</span>
-              <span id="ltvPill" class="status-pill status-pill-accent" dir="ltr">Max 80% LTV</span>
-            </div>
-          </div>
-          <output id="heroClosing" class="hero-amount" for="priceInput" dir="ltr">AED 130,780</output>
-          <div class="metrics-strip">
-            <div class="metric-cell">
-              <span id="metricLoanLabel" class="metric-label">Mortgage loan (80% LTV)</span>
-              <strong id="metricLoanValue" class="metric-value" dir="ltr">AED 1,600,000</strong>
-            </div>
-            <div class="metric-cell">
-              <span id="metricDownLabel" class="metric-label">Down payment (20%)</span>
-              <strong id="metricDownValue" class="metric-value" dir="ltr">AED 400,000</strong>
-            </div>
-            <div class="metric-cell">
-              <span class="metric-label" data-text="metricCash">Total upfront cash</span>
-              <strong id="metricCashValue" class="metric-value accent-val" dir="ltr">AED 530,780</strong>
-            </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Dubai Closing Costs &amp; LTV Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
 
-        <div class="breakdown-wrap">
-          <h2 class="section-title" data-text="breakdownTitle">Itemized Dubai closing fees</h2>
-          <div class="table-scroll">
-            <table class="fee-table">
-              <thead>
-                <tr>
-                  <th scope="col" data-text="colFee">Fee item</th>
-                  <th scope="col" data-text="colBasis">Rate / Basis</th>
-                  <th scope="col" class="num" data-text="colAmount">Amount</th>
-                </tr>
-              </thead>
-              <tbody id="breakdownBody"></tbody>
-              <tfoot>
-                <tr class="total-row">
-                  <th scope="row" colspan="2" data-text="rowTotal">Total closing costs</th>
-                  <td id="tableTotal" class="num" dir="ltr">AED 130,780</td>
-                </tr>
-              </tfoot>
-            </table>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiClosing">Total Closing Costs</span>
+            <strong id="kpiClosingVal" class="kpi-value">AED 126,780.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDld">DLD Govt Fees</span>
+            <strong id="kpiDldVal" class="kpi-value">AED 84,780.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiUpfront">Total Upfront Cash</span>
+            <strong id="kpiUpfrontVal" class="kpi-value">AED 2,126,780.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMaxLtv">CBUAE Max LTV Cap</span>
+            <strong id="kpiMaxLtvVal" class="kpi-value">80% (AED 1,600,000.00)</strong>
           </div>
         </div>
 
-        <div id="notices" class="notices" aria-live="polite"></div>
-
-        <div class="action-bar">
-          <button id="shareResult" type="button" class="btn-primary" data-role="share">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span data-text="shareResult">Share</span>
-          </button>
-          <button id="copySummary" type="button" class="btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            <span data-text="copySummary">Copy summary</span>
-          </button>
-          <button id="printBtn" type="button" class="btn-secondary">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            <span data-text="printSheet">Print A4</span>
-          </button>
-          <button id="resetBtn" type="button" class="btn-quiet" data-text="resetBtn">Reset</button>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized 2026 DLD &amp; Closing Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowDldTransfer">DLD Transfer Fee (4%)</dt><dd id="rowDldTransferVal">—</dd></div>
+            <div><dt data-text="rowTrustee">Registration Trustee (incl. 5% VAT)</dt><dd id="rowTrusteeVal">—</dd></div>
+            <div><dt data-text="rowTitleDeed">Title Deed / Oqood &amp; Admin</dt><dd id="rowTitleDeedVal">—</dd></div>
+            <div><dt data-text="rowMortgageReg">Mortgage Registration (0.25% + AED 290)</dt><dd id="rowMortgageRegVal">—</dd></div>
+            <div><dt data-text="rowTotalDld">Subtotal: DLD Statutory Fees</dt><dd id="rowTotalDldVal">—</dd></div>
+            <div><dt data-text="rowBroker">Broker Commission (2% + 5% VAT)</dt><dd id="rowBrokerVal">—</dd></div>
+            <div><dt data-text="rowTotalClosing">Total Closing Costs</dt><dd id="rowTotalClosingVal">—</dd></div>
+            <div><dt data-text="rowDownPayment">Down Payment Required</dt><dd id="rowDownPaymentVal">—</dd></div>
+            <div><dt data-text="rowTotalUpfront">Total Upfront Cash Needed</dt><dd id="rowTotalUpfrontVal">—</dd></div>
+            <div><dt data-text="rowLtvStatus">Actual LTV vs CBUAE Cap</dt><dd id="rowLtvStatusVal">—</dd></div>
+            <div><dt data-text="rowClosingPct">Closing Costs (% of Price)</dt><dd id="rowClosingPctVal">—</dd></div>
+          </dl>
         </div>
 
-        <p class="disclaimer" data-text="disclaimerShort">For local estimation only — not formal legal, tax, or mortgage advice. Based on Dubai Land Department (DLD) &amp; UAE Central Bank (CBUAE) 2025–2026 rules.</p>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://dubailand.gov.ae/en/eservices/request-for-register-real-estate-sale/" target="_blank" rel="noopener noreferrer">Dubai Land Department (DLD) — Real Estate Sale Registration &amp; Transfer Fees (4% + Trustee + Title Deed)</a></li>
+        <li><a href="https://dubailand.gov.ae/en/eservices/request-for-register-mortgage/" target="_blank" rel="noopener noreferrer">Dubai Land Department (DLD) — Mortgage Registration Service Fees (0.25% + AED 290)</a></li>
+        <li><a href="https://www.centralbank.ae/en/our-operations/consumer-protection/" target="_blank" rel="noopener noreferrer">Central Bank of the UAE (CBUAE) — Regulations Regarding Mortgage Loans (Max LTV Caps)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog" class="dialog-header">
-      <h2 id="guide" data-text="help">Help &amp; DLD / CBUAE Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
     </div>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">Dubai DLD &amp; CBUAE 2025–2026 Legal Basis</h3>
-      <p data-text="rulesDldNote"></p>
-      <p data-text="rulesLtvNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ae-dld-buy-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ae-dld-buy.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ae-dld-buy&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

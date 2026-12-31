@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ae-dld-buy",
+  "defaultLang": "en",
+  "accent": "#0369a1",
+  "accentSoft": "#e0f2fe",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "944ee6543995c3b601fa5a8e5369183d791c2de71cac02fbea53cf076025cb59",
+    "site.js": "4597db57943d8aa5b0d531467a4b952bc99d38e0571b8553def1a8e6774204df",
+    "download.js": "3d5b8986df585ce36c12d1b4a51ad6fc7b66cb2e436cfdfff6b7a4bda24f8d99",
+    "style.css": "be266b75edf129574d532254aa5a315fb51ce6b688e0efac37a7f80d99e80e31"
+  }
+}

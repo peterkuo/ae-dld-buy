@@ -1,0 +1,72 @@
+{
+  "slug": "ae-dld-buy",
+  "region": "AE",
+  "modelFamily": "M11",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Dubai DLD 4% & LTV Calc (UAE)",
+  "displayNameZh": "杜拜買房 DLD 4% 與首購 LTV（阿聯酋）",
+  "shortName": "Dubai DLD 4% Calc",
+  "descriptionEn": "Calculate 2026 Dubai property purchase fees offline: 4% DLD transfer fee, trustee fee cliff (AED 2,100 <= 500k / AED 4,200 > 500k incl. 5% VAT), AED 580 title deed, 0.25% + AED 290 mortgage registration, 2%+VAT broker commission, and CBUAE LTV caps.",
+  "langs": ["en", "ar", "zh-TW"],
+  "presets": {
+    "cash2m": {
+      "purchasePriceAed": "2000000.00",
+      "mortgageLoanAed": "0.00",
+      "propertyType": "ready",
+      "buyerResidency": "expat",
+      "purchasePurpose": "first_home",
+      "brokerCommission": "standard_2pct_vat"
+    },
+    "mortgage80": {
+      "purchasePriceAed": "2000000.00",
+      "mortgageLoanAed": "1600000.00",
+      "propertyType": "ready",
+      "buyerResidency": "expat",
+      "purchasePurpose": "first_home",
+      "brokerCommission": "standard_2pct_vat"
+    },
+    "studio500k": {
+      "purchasePriceAed": "500000.00",
+      "mortgageLoanAed": "0.00",
+      "propertyType": "ready",
+      "buyerResidency": "expat",
+      "purchasePurpose": "first_home",
+      "brokerCommission": "standard_2pct_vat"
+    },
+    "offplan3m": {
+      "purchasePriceAed": "3000000.00",
+      "mortgageLoanAed": "1500000.00",
+      "propertyType": "off_plan",
+      "buyerResidency": "expat",
+      "purchasePurpose": "first_home",
+      "brokerCommission": "direct_0pct"
+    }
+  },
+  "directoryNames": {
+    "en": "Dubai DLD 4% & LTV Calc (UAE)",
+    "zh-TW": "杜拜買房 DLD 4% 與首購 LTV（阿聯酋）",
+    "zh-CN": "迪拜买房 DLD 4% 与首套 LTV（阿联酋）",
+    "ja": "ドバイ不動産 DLD 4%・LTV 試算（UAE）",
+    "ko": "두바이 부동산 DLD 4%·LTV 계산기 (UAE)",
+    "es": "Compra en Dubái DLD 4% y LTV (EAU)",
+    "pt": "Compra em Dubai DLD 4% e LTV (EAU)",
+    "fr": "Achat Dubaï DLD 4% & LTV (ÉAU)",
+    "de": "Dubai Immobilien DLD 4% & LTV (VAE)",
+    "it": "Acquisto Dubai DLD 4% e LTV (EAU)",
+    "ru": "Покупка в Дубае: DLD 4% и LTV (ОАЭ)",
+    "tr": "Dubai Emlak DLD %4 ve LTV (BAE)",
+    "ar": "حاسبة رسوم أراضي دبي 4% والتمويل (الإمارات)",
+    "hi": "दुबई प्रॉपर्टी DLD 4% व LTV कैलकुलेटर (UAE)",
+    "bn": "দুবাই সম্পত্তি DLD 4% ও LTV হিসাব (UAE)",
+    "id": "Kalkulator DLD 4% & LTV Dubai (UEA)",
+    "vi": "Tính phí DLD 4% & LTV Dubai (UAE)",
+    "th": "คำนวณค่าโอน DLD 4% และ LTV ดูไบ (UAE)"
+  },
+  "lawScopeZh": "阿聯酋杜拜土地局（DLD）2026 購屋規費（4% 過戶費、託管費 AED 500,000 分界含 5% VAT AED 2,100／4,200、AED 580 權狀費、0.25% + AED 290 抵押登記費、2%+VAT 仲介費）與阿聯酋央行（CBUAE）LTV 成數上限之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "阿聯酋杜拜買房 DLD 4% 過戶費、託管費門檻、抵押登記費與 CBUAE LTV 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預估結案總費、DLD 官方規費、預估自備現金）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算杜拜購屋 DLD 4% 過戶費、AED 500k 託管費門檻與銀行貸款上限",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 DLD 官方規費明細、CBUAE LTV 合規檢核與 A4 列印存檔"
+}

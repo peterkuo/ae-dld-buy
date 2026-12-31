@@ -1,647 +1,478 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const LANG_KEY = 'ae-dld-buy.language';
-const STATE_KEY = 'ae-dld-buy.state.v1';
+(() => {
+  const calc = globalThis.aeDldBuyCalc;
+  const shell = globalThis.calcKitShell;
+  const desc = globalThis.CalculatorDescriptor;
+  if (!calc || !shell || !desc) return;
 
-const DEFAULTS = Object.freeze({
-  price: 2_000_000,
-  residency: 'expat',
-  purpose: 'first',
-  financing: 'mortgage',
-  downPaymentPct: 20,
-  offPlan: false,
-  zeroBroker: false,
-  includeBrokerVat: true,
-  includeMortgageAdmin: false
-});
+  const { STORAGE_KEYS, PRESETS } = calc;
+  const FIELD_IDS = (desc.inputs || []).map(f => f.id);
+  const DEFAULT_STATE = Object.freeze(
+    Object.fromEntries((desc.inputs || []).map(f => [f.id, String(f.default)]))
+  );
 
-const dialog = document.querySelector('dialog');
-const language = el('language');
-const toast = el('toast');
-const toastText = el('toastText');
-const undoBtn = el('undoBtn');
-const priceInput = el('priceInput');
-const downPctInput = el('downPctInput');
-const errorBanner = el('errorBanner');
-const lawReviewBanner = el('lawReviewBanner');
-
-let toastTimer = 0;
-let undoSnapshot = null;
-let activeTab = 'inputs';
-let state = { ...DEFAULTS };
-
-function showErrorRecovery() {
-  if (errorBanner) errorBanner.hidden = false;
-}
-
-window.addEventListener('error', showErrorRecovery);
-window.addEventListener('unhandledrejection', showErrorRecovery);
-
-function currentLang() {
-  return choice || detectLanguage(navigator.languages, navigator.language);
-}
-
-function hideToast() {
-  clearTimeout(toastTimer);
-  toast.classList.remove('show');
-  undoBtn.hidden = true;
-  undoSnapshot = null;
-  if (typeof toast.hidePopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-  }
-}
-
-function showToast(message, options = {}) {
-  if (!toast || !toastText) return;
-  const durationMs = options.durationMs ?? 2000;
-  clearTimeout(toastTimer);
-  toastText.textContent = String(message ?? '');
-  if (options.undoState) {
-    undoSnapshot = { ...options.undoState };
-    undoBtn.hidden = false;
-  } else {
-    undoSnapshot = null;
-    undoBtn.hidden = true;
-  }
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(hideToast, durationMs);
-}
-
-undoBtn.onclick = () => {
-  if (!undoSnapshot) return;
-  const restored = { ...undoSnapshot };
-  hideToast();
-  applyState(restored, { syncInputs: true, save: true });
-  showToast(messages[currentLang()].undoneToast);
-};
-
-function formatAED(amount, forceDecimals = false) {
-  const num = Number(amount) || 0;
-  const hasFils = forceDecimals || Math.abs(num - Math.round(num)) > 0.001;
-  return 'AED ' + num.toLocaleString('en-US', {
-    minimumFractionDigits: hasFils ? 2 : 0,
-    maximumFractionDigits: hasFils ? 2 : 0
-  });
-}
-
-function formatInputPrice(num) {
-  if (!num || num <= 0) return '';
-  const hasFils = Math.abs(num - Math.round(num)) > 0.001;
-  return num.toLocaleString('en-US', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: hasFils ? 2 : 0
-  });
-}
-
-function parsePriceText(raw) {
-  const cleaned = String(raw || '').replace(/[^0-9.]/g, '');
-  if (!cleaned) return 0;
-  const parts = cleaned.split('.');
-  const normalized = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('').slice(0, 2) : parts[0];
-  const val = Number(normalized);
-  if (!Number.isFinite(val) || val < 0) return 0;
-  return Math.min(val, window.DubaiDLD.MAX_PRICE_AED);
-}
-
-function sanitizeState(raw) {
-  if (!raw || typeof raw !== 'object') return { ...DEFAULTS };
-  const priceNum = Number(raw.price);
-  const price = Number.isFinite(priceNum) && priceNum >= 0
-    ? Math.min(Math.round(priceNum * 100) / 100, window.DubaiDLD.MAX_PRICE_AED)
-    : DEFAULTS.price;
-  const residency = raw.residency === 'uae' ? 'uae' : 'expat';
-  const purpose = raw.purpose === 'investment' ? 'investment' : 'first';
-  const financing = raw.financing === 'cash' ? 'cash' : 'mortgage';
-  const offPlan = Boolean(raw.offPlan);
-  const zeroBroker = Boolean(raw.zeroBroker);
-  const includeBrokerVat = raw.includeBrokerVat === undefined ? true : Boolean(raw.includeBrokerVat);
-  const includeMortgageAdmin = Boolean(raw.includeMortgageAdmin);
-  const maxLtv = window.DubaiDLD.getMaxLtvPct({ price, residency, purpose, offPlan });
-  const minDown = 100 - maxLtv;
-  const rawDown = Number(raw.downPaymentPct);
-  const downPaymentPct = financing === 'cash'
-    ? 100
-    : Math.min(99, Math.max(minDown, Number.isFinite(rawDown) ? Math.round(rawDown) : minDown));
-
-  return {
-    price,
-    residency,
-    purpose,
-    financing,
-    downPaymentPct,
-    offPlan,
-    zeroBroker,
-    includeBrokerVat,
-    includeMortgageAdmin
-  };
-}
-
-function hasDirtyState() {
-  return Object.keys(DEFAULTS).some(k => state[k] !== DEFAULTS[k]);
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STATE_KEY, JSON.stringify({ schemaVersion: 1, ...state }));
-  } catch {}
-}
-
-function loadInitialState() {
-  const hash = location.hash ? location.hash.slice(1) : '';
-  if (hash) {
-    const p = new URLSearchParams(hash);
-    if (p.has('price') || p.has('residency') || p.has('purpose') || p.has('financing')) {
-      return sanitizeState({
-        price: p.has('price') ? Number(p.get('price')) : DEFAULTS.price,
-        residency: p.get('residency'),
-        purpose: p.get('purpose'),
-        financing: p.get('financing'),
-        downPaymentPct: p.has('down') ? Number(p.get('down')) : undefined,
-        offPlan: p.get('offplan') === '1',
-        zeroBroker: p.get('zerobroker') === '1',
-        includeBrokerVat: p.has('vat') ? p.get('vat') !== '0' : true,
-        includeMortgageAdmin: p.get('madmin') === '1'
-      });
-    }
-  }
-  try {
-    const raw = localStorage.getItem(STATE_KEY);
-    if (raw) return sanitizeState(JSON.parse(raw));
-  } catch {}
-  return { ...DEFAULTS };
-}
-
-function buildShareURL() {
-  const base = location.protocol === 'file:'
-    ? 'https://peterkuo.github.io/ae-dld-buy/'
-    : location.origin + location.pathname;
-  const params = new URLSearchParams({
-    price: String(state.price),
-    residency: state.residency,
-    purpose: state.purpose,
-    financing: state.financing,
-    down: String(state.downPaymentPct),
-    offplan: state.offPlan ? '1' : '0',
-    zerobroker: state.zeroBroker ? '1' : '0',
-    vat: state.includeBrokerVat ? '1' : '0',
-    madmin: state.includeMortgageAdmin ? '1' : '0'
-  });
-  return `${base}#${params.toString()}`;
-}
-
-function formatTemplate(str, vars) {
-  return String(str || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
-}
-
-function setMobileTab(tab) {
-  activeTab = tab === 'breakdown' ? 'breakdown' : 'inputs';
-  el('tabInputs').setAttribute('aria-selected', String(activeTab === 'inputs'));
-  el('tabBreakdown').setAttribute('aria-selected', String(activeTab === 'breakdown'));
-  el('inputsPanel').classList.toggle('tab-inactive', activeTab !== 'inputs');
-  el('resultPanel').classList.toggle('tab-inactive', activeTab !== 'breakdown');
-}
-
-// Validate the complete amount before parsing, saving or sharing it.
-function validPrice() {
-  const input = document.getElementById('priceInput');
-  const raw = input.value.trim();
-  const valid = /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(raw);
-  if (input.getAttribute('aria-invalid') === String(!valid)) return valid;
-  input.setAttribute('aria-invalid', String(!valid));
-  input.style.outline = valid ? '' : '2px solid currentColor';
-  let hint = document.getElementById('amountFormatHint');
-  if (!hint) {
-    hint = document.createElement('small');
-    hint.id = 'amountFormatHint';
-    hint.setAttribute('role', 'alert');
-    hint.textContent = '⚠ 1234.56';
-    input.parentElement.after(hint);
-    input.setAttribute('aria-errormessage', hint.id);
-  }
-  hint.hidden = valid;
-  for (const node of document.querySelectorAll('#resultPanel, #stickyClosingVal, #stickyCashVal, #ltvCapNote')) {
-    if (valid) node.style.removeProperty('display');
-    else node.style.setProperty('display', 'none', 'important');
-  }
-  for (const button of document.querySelectorAll('#shareResult, #copySummary, #printBtn, #tabBreakdown')) button.disabled = !valid;
-  return valid;
-}
-
-function render() {
-  if (!validPrice()) return;
-  const code = currentLang();
-  const t = messages[code];
-  const res = window.DubaiDLD.calculateDubaiClosingCosts(state);
-  const cfg = res.config;
-
-  // Keep state downPaymentPct synced to enforced CBUAE floor when mortgage is selected
-  if (cfg.financing === 'mortgage') {
-    state.downPaymentPct = cfg.downPaymentPct;
+  function createDefaultState() {
+    return { ...DEFAULT_STATE };
   }
 
-  // Law reviewDue banner
-  if (lawReviewBanner) {
-    lawReviewBanner.hidden = !window.DubaiDLD.isLawReviewDue();
-  }
-
-  // Sync segmented radio buttons
-  for (const btn of document.querySelectorAll('#residencyGroup [data-residency]')) {
-    btn.setAttribute('aria-checked', String(btn.dataset.residency === cfg.residency));
-  }
-  for (const btn of document.querySelectorAll('#purposeGroup [data-purpose]')) {
-    btn.setAttribute('aria-checked', String(btn.dataset.purpose === cfg.purpose));
-  }
-  for (const btn of document.querySelectorAll('#financingGroup [data-financing]')) {
-    btn.setAttribute('aria-checked', String(btn.dataset.financing === cfg.financing));
-  }
-
-  // Price preset pills
-  for (const btn of document.querySelectorAll('.preset-row [data-price]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.price) === cfg.priceAed));
-  }
-
-  // Down payment group visibility & controls
-  const downGroup = el('downPaymentGroup');
-  const isMortgage = cfg.financing === 'mortgage';
-  downGroup.hidden = !isMortgage;
-  if (isMortgage) {
-    el('ltvCapNote').textContent = code === 'ar'
-      ? `الحد الأقصى \u2066${cfg.maxLtvPct}%\u2069`
-      : `CBUAE max ${cfg.maxLtvPct}% LTV`;
-    el('downMinBtn').textContent = `${t.downMinTag} (${cfg.minDownPct}%)`;
-    el('downMinBtn').setAttribute('aria-pressed', String(cfg.downPaymentPct === cfg.minDownPct));
-    for (const btn of document.querySelectorAll('.down-presets [data-down]')) {
-      if (btn.dataset.down === 'min') continue;
-      const val = Number(btn.dataset.down);
-      btn.disabled = val < cfg.minDownPct;
-      btn.setAttribute('aria-pressed', String(cfg.downPaymentPct === val));
-    }
-    downPctInput.min = String(cfg.minDownPct);
-    if (document.activeElement !== downPctInput) {
-      downPctInput.value = String(cfg.downPaymentPct);
-    }
-  }
-
-  // Variant switches
-  el('toggleOffPlan').setAttribute('aria-checked', String(cfg.offPlan));
-  el('toggleZeroBroker').setAttribute('aria-checked', String(cfg.zeroBroker));
-  el('toggleBrokerVat').setAttribute('aria-checked', String(cfg.includeBrokerVat));
-  el('toggleBrokerVat').disabled = cfg.zeroBroker;
-  el('toggleMortgageAdmin').setAttribute('aria-checked', String(cfg.includeMortgageAdmin));
-  el('toggleMortgageAdmin').disabled = !isMortgage;
-
-  // Hero & metrics
-  const closingStr = formatAED(res.closingCostsAed);
-  const cashStr = formatAED(res.totalCashNeededAed);
-  el('heroClosing').textContent = closingStr;
-  el('stickyClosingVal').textContent = closingStr;
-  el('stickyCashVal').textContent = cashStr;
-  el('closingPctPill').textContent = formatTemplate(t.heroPctOfPrice, { pct: res.closingPct.toFixed(2) });
-  el('ltvPill').textContent = isMortgage
-    ? formatTemplate(t.heroLtvPill, { ltv: cfg.maxLtvPct })
-    : t.heroCashPill;
-
-  el('metricLoanLabel').textContent = isMortgage
-    ? formatTemplate(t.metricLoan, { ltv: res.actualLtvPct })
-    : t.metricCashLoan;
-  el('metricLoanValue').textContent = formatAED(res.loanAed);
-  el('metricDownLabel').textContent = formatTemplate(t.metricDown, { pct: res.actualDownPct });
-  el('metricDownValue').textContent = formatAED(res.downPaymentAed);
-  el('metricCashValue').textContent = cashStr;
-
-  // Breakdown rows
-  const trusteeBasis = res.trusteeTier === 'under500k'
-    ? t.rowTrusteeUnder
-    : res.trusteeTier === 'offplan'
-      ? t.rowTrusteeOffplan
-      : t.rowTrusteePlus;
-  const brokerBasis = cfg.zeroBroker
-    ? t.rowBrokerZero
-    : cfg.includeBrokerVat ? t.rowBrokerVat : t.rowBrokerNoVat;
-  const mortgageBasis = isMortgage ? t.rowMortgageBasis : t.rowMortgageZero;
-
-  const rows = [
-    { label: t.rowDld, basis: t.rowDldBasis, amount: formatAED(res.dldFeeAed) },
-    { label: cfg.offPlan ? t.rowOqood : t.rowTitleDeed, basis: t.rowTitleBasis, amount: formatAED(res.titleDeedAed) },
-    { label: t.rowTrustee, basis: trusteeBasis, amount: formatAED(res.trusteeTotalAed) },
-    { label: t.rowBroker, basis: brokerBasis, amount: formatAED(res.brokerTotalAed) },
-    { label: t.rowMortgageReg, basis: mortgageBasis, amount: formatAED(res.mortgageRegAed) }
-  ];
-  if (cfg.includeMortgageAdmin && isMortgage && res.loanFils > 0) {
-    rows.push({
-      label: t.rowMortgageAdmin,
-      basis: t.rowMortgageAdminBasis,
-      amount: formatAED(res.mortgageAdminAed)
-    });
-  }
-
-  const tbody = el('breakdownBody');
-  tbody.textContent = '';
-  for (const r of rows) {
-    const tr = document.createElement('tr');
-    const td1 = document.createElement('td');
-    td1.textContent = r.label;
-    const td2 = document.createElement('td');
-    td2.textContent = r.basis;
-    const td3 = document.createElement('td');
-    td3.className = 'num';
-    td3.dir = 'ltr';
-    td3.textContent = r.amount;
-    tr.append(td1, td2, td3);
-    tbody.append(tr);
-  }
-  el('tableTotal').textContent = closingStr;
-
-  // Print metadata summary
-  const resText = cfg.residency === 'uae' ? t.resUae : t.resExpat;
-  const purpText = cfg.purpose === 'investment' ? t.purposeInvest : t.purposeFirst;
-  const finText = isMortgage ? `${t.finMortgage} (${res.actualLtvPct}% LTV)` : t.finCash;
-  el('printMeta').textContent = `${t.printInputsHeading}: ${formatAED(res.priceAed)} · ${resText} · ${purpText} · ${finText}`;
-
-  // Contextual notices
-  const noticesEl = el('notices');
-  noticesEl.textContent = '';
-  const noteConfig = {
-    over5m_ltv_drop: {
-      warn: true,
-      text: formatTemplate(t.noteOver5m, { ltv: cfg.maxLtvPct, minDown: cfg.minDownPct })
+  const stateSchema = {
+    isValidV2: raw => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+      for (const k of FIELD_IDS) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+        if (typeof raw[k] !== 'string') return false;
+      }
+      return calc.compute(raw).ok === true;
     },
-    under500k_trustee: { warn: false, text: t.noteUnder500k },
-    offplan_50_ltv: { warn: false, text: t.noteOffplan },
-    cbuae_upfront_costs: { warn: false, text: t.noteCbuaeUpfront }
+    runtimeToV2: rt => Object.fromEntries(FIELD_IDS.map(k => [k, String(rt[k] ?? '')])),
+    v2ToRuntime: v2 => Object.fromEntries(FIELD_IDS.map(k => [k, String(v2[k] ?? '')]))
   };
-  for (const key of res.notes) {
-    const item = noteConfig[key];
-    if (!item) continue;
-    const div = document.createElement('div');
-    div.className = item.warn ? 'notice-item notice-warn' : 'notice-item';
-    div.textContent = item.text;
-    noticesEl.append(div);
+
+  const storage = shell.createStorageAdapter(STORAGE_KEYS, stateSchema);
+  let currentLang = 'en';
+  let runtime = createDefaultState();
+  let drafts = {};
+  let undoSnapshot = null;
+  let undoTimer = null;
+  let lastResult = null;
+
+  function getDict() {
+    const m = typeof messages !== 'undefined' ? messages : {};
+    return m[currentLang] || m.en || {};
   }
-}
 
-function buildSummaryText() {
-  const code = currentLang();
-  const t = messages[code];
-  const res = window.DubaiDLD.calculateDubaiClosingCosts(state);
-  const financingLine = res.config.financing === 'mortgage'
-    ? `${formatTemplate(t.metricLoan, { ltv: res.actualLtvPct })}: ${formatAED(res.loanAed)} | ${formatTemplate(t.metricDown, { pct: res.actualDownPct })}: ${formatAED(res.downPaymentAed)}`
-    : `${t.finCash}: ${formatAED(res.priceAed)}`;
-  const mortgagePart = res.config.includeMortgageAdmin && res.mortgageAdminFils > 0
-    ? `${formatAED(res.mortgageRegAed)} (+ ${formatAED(res.mortgageAdminAed)} admin)`
-    : formatAED(res.mortgageRegAed);
-  return formatTemplate(t.summaryTemplate, {
-    price: formatAED(res.priceAed),
-    dld: formatAED(res.dldFeeAed),
-    titleDeed: formatAED(res.titleDeedAed),
-    trustee: formatAED(res.trusteeTotalAed),
-    broker: formatAED(res.brokerTotalAed),
-    mortgageReg: mortgagePart,
-    closing: formatAED(res.closingCostsAed),
-    closingPct: res.closingPct.toFixed(2),
-    financingLine,
-    cash: formatAED(res.totalCashNeededAed)
-  });
-}
-
-function applyState(nextState, options = {}) {
-  state = sanitizeState(nextState);
-  if (options.syncInputs) {
-    priceInput.value = formatInputPrice(state.price);
-    downPctInput.value = String(state.downPaymentPct);
+  function formatAedFils(fils) {
+    const n = Number(fils);
+    if (!Number.isFinite(n)) return '—';
+    const neg = n < 0;
+    const abs = Math.round(Math.abs(n));
+    const whole = Math.floor(abs / 100);
+    const rem = String(abs % 100).padStart(2, '0');
+    const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-AED ' : 'AED ') + grouped + '.' + rem;
   }
-  if (options.save !== false) saveState();
-  render();
-}
 
-// Language setup (R127: inside Help dialog)
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
-
-function translate() {
-  const code = currentLang();
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language', 'help', 'close', 'clearPrice']) {
-    const node = el(id);
-    if (node) node.setAttribute('aria-label', t[id]);
+  function formatBps(bps) {
+    const n = Number(bps);
+    if (!Number.isFinite(n)) return '—';
+    return (n / 100).toFixed(2) + '%';
   }
-  for (const node of document.querySelectorAll('[data-text]')) {
-    if (t[node.dataset.text]) node.textContent = t[node.dataset.text];
+
+  function setLang(lang, persist = true) {
+    currentLang = (lang === 'ar' || lang === 'zh-TW') ? lang : 'en';
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = currentLang;
+    if (persist) storage.safeSet(STORAGE_KEYS.lang, currentLang);
+    const d = getDict();
+    if (d.title) document.title = d.title;
+    document.querySelectorAll('[data-text]').forEach(el => {
+      const k = el.dataset.text;
+      if (k && d[k]) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-title]').forEach(el => {
+      const k = el.dataset.title;
+      if (k && d[k]) el.title = d[k];
+    });
+    render();
   }
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'ae-dld-buy', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+
+  function armUndo(prevRuntime, prevDrafts) {
+    undoSnapshot = { runtime: { ...prevRuntime }, drafts: { ...prevDrafts } };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undoSnapshot = null; renderAlerts(); }, 8000);
   }
-  render();
-}
 
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(LANG_KEY, choice);
-    else localStorage.removeItem(LANG_KEY);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null, '', url);
+  function syncInputsToDom() {
+    const st = storage.getState();
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = Object.prototype.hasOwnProperty.call(drafts, id) ? drafts[id] : runtime[id];
+      if (el.value !== String(val)) el.value = String(val);
+      el.setAttribute('aria-invalid', Object.prototype.hasOwnProperty.call(drafts, id) ? 'true' : 'false');
+    });
+
+    const toggle = document.getElementById('saveToggle');
+    if (toggle) toggle.checked = st.storageOptIn;
+    const hasSavedControls = st.storageOptIn || st.storageCorruptError || st.conflictPending || st.clearFailedError;
+    const clearBtn = document.getElementById('clearSavedBtn');
+    const confirmBtn = document.getElementById('confirmClearBtn');
+    const cancelBtn = document.getElementById('cancelClearBtn');
+    if (clearBtn) clearBtn.hidden = !hasSavedControls || st.pendingClearConfirm;
+    if (confirmBtn) confirmBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+    if (cancelBtn) cancelBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
   }
-  translate();
-};
 
-window.addEventListener('languagechange', () => { if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+  function renderAlerts() {
+    const host = document.getElementById('alertHost');
+    if (!host) return;
+    host.textContent = '';
+    const d = getDict();
+    const st = storage.getState();
 
-// Mobile tab switching
-el('tabInputs').onclick = () => setMobileTab('inputs');
-el('tabBreakdown').onclick = () => setMobileTab('breakdown');
+    if (undoSnapshot) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.undoNotice;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-sm';
+      btn.textContent = d.undoBtn;
+      btn.onclick = () => {
+        if (!undoSnapshot) return;
+        runtime = { ...undoSnapshot.runtime };
+        drafts = { ...undoSnapshot.drafts };
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        if (storage.getState().storageOptIn && Object.keys(drafts).length === 0) {
+          storage.writeStateV2(runtime, false);
+        }
+        render();
+      };
+      box.append(p, btn);
+      host.appendChild(box);
+    }
 
-// Inputs wiring
-function updatePriceAndTrackMinDown(nextPrice, syncInputs) {
-  const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
-  const nextMin = 100 - window.DubaiDLD.getMaxLtvPct({ ...state, price: nextPrice });
-  const nextDown = state.downPaymentPct === prevMin ? nextMin : state.downPaymentPct;
-  applyState({ ...state, price: nextPrice, downPaymentPct: nextDown }, { syncInputs, save: true });
-}
+    if (st.clearFailedError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.clearFailedNotice;
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn-sm btn-danger';
+      retryBtn.textContent = d.retryClear;
+      retryBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+      box.append(p, retryBtn);
+      host.appendChild(box);
+    }
 
-priceInput.oninput = () => {
-  if (!validPrice()) return;
-  const parsed = parsePriceText(priceInput.value);
-  updatePriceAndTrackMinDown(parsed, false);
-};
+    if (st.storageCorruptError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.corruptNotice;
+      if (!st.pendingRecoverConfirm) {
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'btn-sm';
+        startBtn.textContent = d.recoverDefaults;
+        startBtn.onclick = () => { storage.setPendingRecoverConfirm(true); renderAlerts(); };
+        box.append(p, startBtn);
+      } else {
+        const clearOnlyBtn = document.createElement('button');
+        clearOnlyBtn.type = 'button';
+        clearOnlyBtn.className = 'btn-sm btn-danger';
+        clearOnlyBtn.textContent = d.clearCorruptOnly;
+        clearOnlyBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+        const clearResetBtn = document.createElement('button');
+        clearResetBtn.type = 'button';
+        clearResetBtn.className = 'btn-sm btn-danger';
+        clearResetBtn.textContent = d.resetInputsToo;
+        clearResetBtn.onclick = () => {
+          armUndo(runtime, drafts);
+          if (storage.clearAllAppStorage()) {
+            runtime = createDefaultState();
+            drafts = {};
+          }
+          render();
+        };
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-sm';
+        cancelBtn.textContent = d.cancelBtn;
+        cancelBtn.onclick = () => { storage.setPendingRecoverConfirm(false); renderAlerts(); };
+        box.append(p, clearOnlyBtn, clearResetBtn, cancelBtn);
+      }
+      host.appendChild(box);
+    }
 
-priceInput.onblur = () => {
-  if (!validPrice()) return;
-  priceInput.value = formatInputPrice(state.price);
-};
-
-el('clearPrice').onclick = () => {
-  priceInput.value = '';
-  updatePriceAndTrackMinDown(0, false);
-  priceInput.focus();
-};
-
-for (const btn of document.querySelectorAll('.preset-row [data-price]')) {
-  btn.onclick = () => {
-    const nextPrice = Number(btn.dataset.price);
-    updatePriceAndTrackMinDown(nextPrice, true);
-  };
-}
-
-for (const btn of document.querySelectorAll('#residencyGroup [data-residency]')) {
-  btn.onclick = () => {
-    const nextRes = btn.dataset.residency;
-    const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
-    const nextMin = 100 - window.DubaiDLD.getMaxLtvPct({ ...state, residency: nextRes });
-    const nextDown = state.downPaymentPct === prevMin ? nextMin : state.downPaymentPct;
-    applyState({ ...state, residency: nextRes, downPaymentPct: nextDown }, { syncInputs: true, save: true });
-  };
-}
-
-for (const btn of document.querySelectorAll('#purposeGroup [data-purpose]')) {
-  btn.onclick = () => {
-    const nextPurpose = btn.dataset.purpose;
-    const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
-    const nextMin = 100 - window.DubaiDLD.getMaxLtvPct({ ...state, purpose: nextPurpose });
-    const nextDown = state.downPaymentPct === prevMin ? nextMin : state.downPaymentPct;
-    applyState({ ...state, purpose: nextPurpose, downPaymentPct: nextDown }, { syncInputs: true, save: true });
-  };
-}
-
-for (const btn of document.querySelectorAll('#financingGroup [data-financing]')) {
-  btn.onclick = () => {
-    const nextFin = btn.dataset.financing;
-    const minDown = 100 - window.DubaiDLD.getMaxLtvPct(state);
-    const nextDown = nextFin === 'cash' ? 100 : (state.downPaymentPct >= 100 ? minDown : state.downPaymentPct);
-    applyState({ ...state, financing: nextFin, downPaymentPct: nextDown }, { syncInputs: true, save: true });
-  };
-}
-
-el('downMinBtn').onclick = () => {
-  const minDown = 100 - window.DubaiDLD.getMaxLtvPct(state);
-  applyState({ ...state, downPaymentPct: minDown }, { syncInputs: true, save: true });
-};
-
-for (const btn of document.querySelectorAll('.down-presets [data-down]')) {
-  if (btn.dataset.down === 'min') continue;
-  btn.onclick = () => {
-    applyState({ ...state, downPaymentPct: Number(btn.dataset.down) }, { syncInputs: true, save: true });
-  };
-}
-
-downPctInput.oninput = () => {
-  const raw = Number(downPctInput.value);
-  if (!Number.isFinite(raw)) return;
-  const minDown = 100 - window.DubaiDLD.getMaxLtvPct(state);
-  state.downPaymentPct = Math.min(99, Math.max(minDown, Math.round(raw)));
-  saveState();
-  render();
-};
-
-downPctInput.onblur = () => {
-  downPctInput.value = String(state.downPaymentPct);
-};
-
-function toggleVariant(key) {
-  const next = { ...state, [key]: !state[key] };
-  if (key === 'offPlan') {
-    const prevMin = 100 - window.DubaiDLD.getMaxLtvPct(state);
-    const nextMin = 100 - window.DubaiDLD.getMaxLtvPct(next);
-    if (state.downPaymentPct === prevMin || next.downPaymentPct < nextMin) {
-      next.downPaymentPct = nextMin;
+    if (st.conflictPending) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.conflictNotice;
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'btn-sm';
+      reloadBtn.textContent = d.reloadLatest;
+      reloadBtn.onclick = () => {
+        const loaded = storage.reloadLatestFromStorage();
+        if (loaded.ok) { runtime = loaded.runtime; drafts = {}; }
+        render();
+      };
+      const overwriteBtn = document.createElement('button');
+      overwriteBtn.type = 'button';
+      overwriteBtn.className = 'btn-sm';
+      overwriteBtn.textContent = d.overwriteSaved;
+      overwriteBtn.onclick = () => {
+        storage.clearConflict();
+        storage.writeStateV2(runtime, true, true);
+        render();
+      };
+      box.append(p, reloadBtn, overwriteBtn);
+      host.appendChild(box);
     }
   }
-  applyState(next, { syncInputs: true, save: true });
-}
 
-el('toggleOffPlan').onclick = () => toggleVariant('offPlan');
-el('toggleZeroBroker').onclick = () => toggleVariant('zeroBroker');
-el('toggleBrokerVat').onclick = () => toggleVariant('includeBrokerVat');
-el('toggleMortgageAdmin').onclick = () => toggleVariant('includeMortgageAdmin');
+  function render() {
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    if (mBox) mBox.hidden = true;
+    if (mArea) mArea.value = '';
 
-// Action bar
-async function copyText(text) {
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {}
-  }
-  try {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
-  } catch {
-    return false;
-  }
-}
+    syncInputsToDom();
+    renderAlerts();
 
-el('copySummary').onclick = async () => {
-  const t = messages[currentLang()];
-  const ok = await copyText(buildSummaryText());
-  showToast(ok ? t.copiedToast : t.copyFailed);
-};
+    const d = getDict();
+    const res = calc.evaluateRuntimeWithDrafts(runtime, drafts);
+    lastResult = res;
 
-el('shareResult').onclick = async () => {
-  const t = messages[currentLang()];
-  const shareUrl = buildShareURL();
-  const title = document.title;
-  const text = buildSummaryText();
-  if (typeof navigator.share === 'function') {
-    try {
-      await navigator.share({ title, text, url: shareUrl });
+    const statusEl = document.getElementById('statusBanner');
+    const actionBtns = ['copyBtn', 'csvBtn', 'printBtn'].map(id => document.getElementById(id));
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const OUTPUT_IDS = [
+      'msClosingVal', 'msDldVal', 'msUpfrontVal',
+      'kpiClosingVal', 'kpiDldVal', 'kpiUpfrontVal', 'kpiMaxLtvVal',
+      'rowDldTransferVal', 'rowTrusteeVal', 'rowTitleDeedVal', 'rowMortgageRegVal',
+      'rowTotalDldVal', 'rowBrokerVal', 'rowTotalClosingVal', 'rowDownPaymentVal',
+      'rowTotalUpfrontVal', 'rowLtvStatusVal', 'rowClosingPctVal'
+    ];
+
+    if (!res.ok) {
+      if (res.errorField) {
+        const badEl = document.getElementById(res.errorField);
+        if (badEl) badEl.setAttribute('aria-invalid', 'true');
+      }
+      if (statusEl) {
+        statusEl.className = 'status-banner status-danger';
+        statusEl.textContent = d.errInvalidInput + (res.errorField ? ' (' + res.errorField + ')' : '');
+      }
+      OUTPUT_IDS.forEach(id => setText(id, '—'));
+      actionBtns.forEach(b => { if (b) b.disabled = true; });
       return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
+    }
+    actionBtns.forEach(b => { if (b) b.disabled = false; });
+
+    setText('msClosingVal', formatAedFils(res.totalClosingCostsAed));
+    setText('msDldVal', formatAedFils(res.totalDldGovtFeesAed));
+    setText('msUpfrontVal', formatAedFils(res.totalUpfrontCashAed));
+
+    setText('kpiClosingVal', formatAedFils(res.totalClosingCostsAed));
+    setText('kpiDldVal', formatAedFils(res.totalDldGovtFeesAed));
+    setText('kpiUpfrontVal', formatAedFils(res.totalUpfrontCashAed));
+    setText('kpiMaxLtvVal', `${res.cbuaeMaxLtvPct}% (${formatAedFils(res.cbuaeMaxLoanAed)})`);
+
+    const trusteeNote = runtime.propertyType === 'off_plan'
+      ? d.tierOffPlanTrustee
+      : (res.isLowerTrusteeTier ? d.tierLowTrustee : d.tierHighTrustee);
+
+    setText('rowDldTransferVal', formatAedFils(res.dldTransferFeeAed));
+    setText('rowTrusteeVal', `${formatAedFils(res.trusteeFeeInclVatAed)} · ${trusteeNote}`);
+    setText('rowTitleDeedVal', formatAedFils(res.titleDeedFeeAed));
+    setText('rowMortgageRegVal', formatAedFils(res.mortgageRegFeeAed));
+    setText('rowTotalDldVal', formatAedFils(res.totalDldGovtFeesAed));
+    setText('rowBrokerVal', formatAedFils(res.brokerFeeInclVatAed));
+    setText('rowTotalClosingVal', formatAedFils(res.totalClosingCostsAed));
+    setText('rowDownPaymentVal', formatAedFils(res.downPaymentAed));
+    setText('rowTotalUpfrontVal', formatAedFils(res.totalUpfrontCashAed));
+
+    const hasLoan = Number(res.actualLtvBps) > 0;
+    const ltvText = !hasLoan
+      ? `${d.ltvCash} · Max ${res.cbuaeMaxLtvPct}%`
+      : `${formatBps(res.actualLtvBps)} / ${res.cbuaeMaxLtvPct}% · ${res.exceedsCbuaeLtv ? d.ltvExceeds : d.ltvOk}`;
+    setText('rowLtvStatusVal', ltvText);
+    setText('rowClosingPctVal', formatBps(res.closingPctBps));
+
+    let bannerCls = 'status-ok';
+    let bannerMsg = !hasLoan
+      ? d.stCashOk
+      : (res.exceedsCbuaeLtv ? d.stMortgageExceeds : d.stMortgageOk);
+    if (res.exceedsCbuaeLtv) bannerCls = 'status-warn';
+    if (res.isLowerTrusteeTier) bannerMsg += d.stLowerTrusteeSuffix;
+    if (statusEl) {
+      statusEl.className = 'status-banner ' + bannerCls;
+      statusEl.textContent = bannerMsg;
     }
   }
-  const ok = await copyText(`${text}\n${shareUrl}`);
-  showToast(ok ? t.shareCopied : t.shareFailed);
-};
 
-el('printBtn').onclick = () => {
-  if (typeof window.print === 'function') window.print();
-};
+  function showToast(text) {
+    const el = document.getElementById('toastStatus');
+    if (!el) return;
+    el.textContent = text;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.textContent = ''; }, 3000);
+  }
 
-el('resetBtn').onclick = () => {
-  const t = messages[currentLang()];
-  const previous = { ...state };
-  applyState({ ...DEFAULTS }, { syncInputs: true, save: true });
-  showToast(t.resetToast, { undoState: previous, durationMs: 3600 });
-};
+  function onFieldInput(id, raw) {
+    const trimmed = String(raw).trim();
+    const candidate = { ...runtime, ...drafts, [id]: trimmed };
+    const check = calc.compute(candidate);
+    if (check.ok) {
+      drafts = {};
+      runtime = candidate;
+      storage.setDirty(true);
+      if (storage.getState().storageOptIn) {
+        storage.writeStateV2(runtime, false);
+      }
+    } else {
+      drafts = { ...drafts, [id]: raw };
+    }
+    render();
+  }
 
-el('recoverBtn').onclick = () => {
-  try { localStorage.removeItem(STATE_KEY); } catch {}
-  if (errorBanner) errorBanner.hidden = true;
-  applyState({ ...DEFAULTS }, { syncInputs: true, save: true });
-};
+  function buildSummaryText() {
+    if (!lastResult || !lastResult.ok) return '';
+    const r = lastResult;
+    const d = getDict();
+    return [
+      d.title,
+      `${d.lblPrice}: AED ${runtime.purchasePriceAed} | ${d.lblMortgage}: AED ${runtime.mortgageLoanAed}`,
+      `${d.kpiClosing}: ${formatAedFils(r.totalClosingCostsAed)} (${formatBps(r.closingPctBps)}) | ${d.kpiDld}: ${formatAedFils(r.totalDldGovtFeesAed)} | ${d.kpiUpfront}: ${formatAedFils(r.totalUpfrontCashAed)}`
+    ].join('\n');
+  }
 
-// Initialize
-state = loadInitialState();
-priceInput.value = formatInputPrice(state.price);
-downPctInput.value = String(state.downPaymentPct);
-setMobileTab('inputs');
-translate();
+  function exportCsv() {
+    if (!lastResult || !lastResult.ok) return;
+    const r = lastResult;
+    const d = getDict();
+    const colItem = currentLang === 'zh-TW' ? '項目' : (currentLang === 'ar' ? 'البند' : 'Metric');
+    const colVal = currentLang === 'zh-TW' ? '數值' : (currentLang === 'ar' ? 'القيمة' : 'Value');
+    const rows = [
+      [colItem, colVal],
+      ['Rule Set', calc.LAW_META.ruleSetId],
+      [d.lblPrice, runtime.purchasePriceAed],
+      [d.lblMortgage, runtime.mortgageLoanAed],
+      [d.lblPropertyType, runtime.propertyType === 'off_plan' ? d.propOffPlan : d.propReady],
+      [d.lblResidency, runtime.buyerResidency === 'uae_national' ? d.resUae : d.resExpat],
+      [d.lblPurpose, runtime.purchasePurpose === 'investment' ? d.purpInvest : d.purpFirst],
+      [d.lblBroker, runtime.brokerCommission === 'direct_0pct' ? d.brokerDirect : d.brokerStd],
+      [d.rowDldTransfer, formatAedFils(r.dldTransferFeeAed)],
+      [d.rowTrustee, formatAedFils(r.trusteeFeeInclVatAed)],
+      [d.rowTitleDeed, formatAedFils(r.titleDeedFeeAed)],
+      [d.rowMortgageReg, formatAedFils(r.mortgageRegFeeAed)],
+      [d.rowTotalDld, formatAedFils(r.totalDldGovtFeesAed)],
+      [d.rowBroker, formatAedFils(r.brokerFeeInclVatAed)],
+      [d.rowTotalClosing, formatAedFils(r.totalClosingCostsAed)],
+      [d.rowDownPayment, formatAedFils(r.downPaymentAed)],
+      [d.rowTotalUpfront, formatAedFils(r.totalUpfrontCashAed)],
+      [d.kpiMaxLtv, `${r.cbuaeMaxLtvPct}% (${formatAedFils(r.cbuaeMaxLoanAed)})`],
+      [d.rowClosingPct, formatBps(r.closingPctBps)]
+    ];
+    shell.exportCsvFile('ae-dld-buy-2026.csv', rows);
+    showToast(d.csvDone);
+  }
+
+  function boot() {
+    const relEl = document.getElementById('activeVersion');
+    if (relEl && typeof RELEASE === 'string') relEl.textContent = RELEASE;
+
+    const savedLang = storage.safeGet(STORAGE_KEYS.lang);
+    const initialLang = (savedLang.ok && (savedLang.value === 'en' || savedLang.value === 'ar' || savedLang.value === 'zh-TW'))
+      ? savedLang.value
+      : 'en';
+
+    const booted = storage.bootFromStorage();
+    if (booted.restored && booted.runtime) runtime = booted.runtime;
+
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', e => onFieldInput(id, e.target.value));
+        el.addEventListener('change', e => onFieldInput(id, e.target.value));
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        armUndo(runtime, drafts);
+        runtime = { ...createDefaultState(), ...PRESETS[key] };
+        drafts = {};
+        if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+        render();
+      });
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      armUndo(runtime, drafts);
+      runtime = createDefaultState();
+      drafts = {};
+      if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+      render();
+    });
+
+    document.getElementById('langSelect')?.addEventListener('change', e => setLang(e.target.value, true));
+
+    document.getElementById('saveToggle')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (storage.getState().storageCorruptError) { e.target.checked = false; render(); return; }
+        storage.setPendingClearConfirm(false);
+        storage.writeStateV2(runtime, true);
+      } else {
+        e.target.checked = true;
+        storage.setPendingClearConfirm(true);
+      }
+      render();
+    });
+
+    document.getElementById('clearSavedBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(true);
+      render();
+    });
+    document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+      storage.clearAllAppStorage();
+      render();
+    });
+    document.getElementById('cancelClearBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(false);
+      render();
+    });
+
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    document.getElementById('closeManualCopyBtn')?.addEventListener('click', () => {
+      if (mBox) mBox.hidden = true;
+      if (mArea) mArea.value = '';
+    });
+
+    document.getElementById('copyBtn')?.addEventListener('click', async () => {
+      const text = buildSummaryText();
+      if (!text) return;
+      const ok = await shell.copyTextWithFallback(text, mBox, mArea);
+      showToast(ok ? getDict().copied : getDict().copyFailed);
+    });
+
+    document.getElementById('csvBtn')?.addEventListener('click', exportCsv);
+
+    document.getElementById('shareBtn')?.addEventListener('click', async () => {
+      const url = shell.getCleanShareUrl('ae-dld-buy', location);
+      const ok = await shell.copyTextWithFallback(url, mBox, mArea);
+      showToast(ok ? getDict().shared : getDict().copyFailed);
+    });
+
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+
+    const dialog = document.getElementById('aboutDialog');
+    document.getElementById('aboutBtn')?.addEventListener('click', () => dialog?.showModal?.());
+    document.getElementById('closeAboutBtn')?.addEventListener('click', () => dialog?.close?.());
+
+    window.addEventListener('storage', e => {
+      if (storage.handleCrossTabStorageEvent(e)) render();
+    });
+
+    globalThis.webAppCanReload = () => {
+      const st = storage.getState();
+      return !st.dirtyUnsaved && !st.conflictPending && Object.keys(drafts).length === 0;
+    };
+    setLang(initialLang, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
