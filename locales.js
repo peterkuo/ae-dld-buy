@@ -102,7 +102,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data & reset inputs',
     clearFailedNotice: 'Could not clear browser storage — retry below.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   ar: {
     title: 'حاسبة رسوم أراضي دبي 4% والتمويل (2026)',
@@ -205,7 +206,8 @@ const messages = {
     clearCorruptOnly: 'مسح البيانات التالفة فقط',
     resetInputsToo: 'مسح البيانات وإعادة ضبط المدخلات',
     clearFailedNotice: 'تعذر مسح تخزين المتصفح — أعد المحاولة.',
-    retryClear: 'إعادة المحاولة'
+    retryClear: 'إعادة المحاولة',
+    shareApp: "شارك هذا التطبيق"
   },
   'zh-TW': {
     title: '杜拜買房 DLD 4% 與首購 LTV 試算 (2026)',
@@ -308,7 +310,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存資料 — 請重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
